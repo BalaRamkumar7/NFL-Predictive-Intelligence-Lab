@@ -1,0 +1,705 @@
+<meta charset="utf-8">
+<title>NFL Predictive Intelligence Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout: a sports-desk results page. One left-aligned column (max ~1120px) with a quiet masthead,
+   a condensed scoreboard-numeral hero per screen, and games as open rows grouped by kickoff slot.
+   Boldness lives in one place: big condensed percentages beside a field-marked probability strip.
+   Home = blue, away = orange everywhere (validated pair); ink for everything that is text. */
+:root{
+  --paper:#f6f7f4; --raised:#ffffff; --ink:#17201b; --ink-2:#4b5650; --ink-3:#77827c;
+  --rule:#dfe3dd; --rule-2:#eceee9; --wash:#edf0eb;
+  --home:#2a78d6; --away:#eb6834; --s3:#1baf7a;
+  --turf-line:rgba(255,255,255,.55);
+  --warn:#9a6200; --warn-bg:#fbf1dc; --bad:#c23a39; --good:#1f7a4a;
+  --f-score:"Big Shoulders Display","Big Shoulders","Arial Narrow","Roboto Condensed",sans-serif;
+  --f-text:"Libre Franklin","Franklin Gothic Book","Helvetica Neue",Arial,sans-serif;
+  --gutter:max(16px,env(safe-area-inset-left,0px));
+  --gutter-r:max(16px,env(safe-area-inset-right,0px));
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#121815; --raised:#18201c; --ink:#e7ece8; --ink-2:#b4bdb7; --ink-3:#86908a;
+  --rule:#2a332e; --rule-2:#202824; --wash:#1d2521;
+  --home:#3987e5; --away:#d95926; --s3:#199e70; --turf-line:rgba(255,255,255,.35);
+  --warn:#e7b04a; --warn-bg:#2b2416; --bad:#e66767; --good:#5cc08a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#121815; --raised:#18201c; --ink:#e7ece8; --ink-2:#b4bdb7; --ink-3:#86908a;
+  --rule:#2a332e; --rule-2:#202824; --wash:#1d2521;
+  --home:#3987e5; --away:#d95926; --s3:#199e70; --turf-line:rgba(255,255,255,.35);
+  --warn:#e7b04a; --warn-bg:#2b2416; --bad:#e66767; --good:#5cc08a; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-text);margin:0;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter-r)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--home);outline-offset:2px;border-radius:2px}
+
+/* masthead */
+header.mast{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--rule)}
+.mast .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-block:12px}
+.brand{font:800 21px/1 var(--f-score);letter-spacing:.01em}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs button{background:none;border:0;padding:6px 10px;border-radius:999px;cursor:pointer;color:var(--ink-2);font-weight:500;font-size:14px}
+nav.tabs button:hover{color:var(--ink);background:var(--wash)}
+nav.tabs button[aria-current="page"]{color:var(--paper);background:var(--ink)}
+.asof{margin-left:auto;font-size:13px;color:var(--ink-3)}
+.asof b{font-weight:600;color:var(--ink-2)}
+
+main{padding-block:28px 72px}
+section.page{display:grid;gap:44px;grid-template-columns:minmax(0,1fr)}
+
+/* type scale */
+h1,h2,h3{margin:0;text-wrap:balance}
+.hero h1{font:800 clamp(56px,10vw,104px)/.88 var(--f-score);letter-spacing:-.005em}
+.hero h1.statement{font-size:clamp(36px,6vw,64px);line-height:.95;max-width:20ch}
+h2{font:800 30px/1 var(--f-score);letter-spacing:.005em}
+h3{font-weight:600;font-size:15px}
+p{margin:0}
+.dek{font-size:17px;line-height:1.5;color:var(--ink-2);max-width:62ch}
+.note{font-size:13px;color:var(--ink-3);max-width:72ch}
+.small{font-size:13px}
+.muted{color:var(--ink-2)} .faint{color:var(--ink-3)}
+.sec{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.sec-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.hero{display:grid;gap:14px;padding-top:8px;grid-template-columns:minmax(0,1fr)}
+.hero-row{display:flex;align-items:flex-end;gap:28px;flex-wrap:wrap}
+
+/* controls */
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:18px;padding:2px;background:var(--raised)}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:999px;cursor:pointer;font-size:13px;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.controls{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center}
+select{min-width:0;font:inherit;font-size:14px;color:var(--ink);background:var(--raised);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;max-width:100%}
+label.ctl{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2);max-width:100%}
+
+/* the probability strip: away share left, home share right, yard lines every 10 */
+.strip{position:relative;height:12px;display:flex;gap:2px}
+.strip .a{background:var(--away);border-radius:3px 0 0 3px}
+.strip .h{background:var(--home);border-radius:0 3px 3px 0}
+.strip .yl{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--turf-line) calc(10% - 1px) 10%)}
+.strip .mid{position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--ink-3);opacity:.6}
+.strip .mkt{position:absolute;top:-9px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--ink);transform:translateX(-5px)}
+.strip .rng{position:absolute;bottom:-7px;height:4px;border:1.5px solid var(--ink-2);border-top:0;border-radius:0 0 2px 2px}
+.strip.big{height:22px}
+.strip.big .rng{bottom:-9px;height:6px}
+
+/* game rows */
+.slot{display:grid}
+.slot-h{font-weight:600;font-size:13px;color:var(--ink-2);padding:6px 0;border-bottom:1px solid var(--rule)}
+.game{display:grid;grid-template-columns:minmax(140px,1.2fr) minmax(200px,2.4fr) minmax(140px,1.2fr) 150px;gap:20px;align-items:center;
+  padding:16px 8px;margin-inline:-8px;width:calc(100% + 16px);border:0;border-bottom:1px solid var(--rule-2);cursor:pointer;border-radius:6px;text-align:left;background:none}
+.game:hover{background:var(--wash)}
+.side{display:flex;align-items:baseline;gap:10px;min-width:0}
+.side.home{justify-content:flex-end;text-align:right}
+.pct{font:800 40px/.9 var(--f-score);letter-spacing:-.01em}
+.pct small{font-size:.5em;font-weight:600;margin-left:1px}
+.pct.lead{color:var(--ink)} .pct.trail{color:var(--ink-3)}
+.tm{display:grid;line-height:1.2;min-width:0}
+.tm b{font-weight:700;font-size:15px}
+.tm span{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.away-dot,.home-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.away-dot{background:var(--away)} .home-dot{background:var(--home)}
+.mid-col{display:grid;gap:12px;min-width:0}
+.mid-col .meta{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:12px;color:var(--ink-3)}
+.conf{display:grid;gap:4px;justify-items:start;font-size:12px;color:var(--ink-2)}
+.bars{display:inline-flex;gap:2px;align-items:flex-end;height:12px;margin-right:6px;vertical-align:-1px}
+.bars i{display:block;width:4px;border-radius:1px;background:var(--rule)}
+.bars i:nth-child(1){height:5px}.bars i:nth-child(2){height:8px}.bars i:nth-child(3){height:12px}
+.bars i.on{background:var(--ink)}
+.flag{display:inline-block;font-size:12px;color:var(--warn);background:var(--warn-bg);padding:2px 8px;border-radius:4px;line-height:1.4}
+@media (max-width:820px){
+  .game{grid-template-columns:1fr 1fr;row-gap:12px}
+  .game .mid-col{grid-column:1/-1;order:3}
+  .game .conf{grid-column:1/-1;order:4}
+  .pct{font-size:34px}
+}
+
+/* two-up and tables */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+@media (max-width:820px){.cols,.cols3{grid-template-columns:minmax(0,1fr)}}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px 8px 0;text-align:left;border-bottom:1px solid var(--rule-2);vertical-align:top}
+th{font-weight:600;font-size:12px;color:var(--ink-3);border-bottom:1px solid var(--rule);white-space:nowrap}
+th.sort{cursor:pointer} th.sort:hover{color:var(--ink)}
+td.r,th.r{text-align:right;padding-left:10px;padding-right:18px}
+td.r:last-child,th.r:last-child{padding-right:0}
+td.wide{min-width:220px}
+.list{display:grid}
+.list > div{display:grid;grid-template-columns:1fr auto;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule-2);font-size:14px}
+.list > div[data-game]:hover{background:var(--wash)}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+
+/* matchup */
+.mu-head{display:grid;grid-template-columns:1fr auto 1fr;gap:20px;align-items:end}
+.mu-head .side{display:grid;gap:6px;min-width:0}
+.mu-head .side.home{justify-items:end}
+.mu-head .big{font:800 clamp(64px,11vw,120px)/.85 var(--f-score)}
+.mu-head .name{font:800 clamp(22px,3.4vw,36px)/1 var(--f-score)}
+.mu-head .vs{font-size:13px;color:var(--ink-3);padding-bottom:10px}
+@media (max-width:640px){.mu-head{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mu-head .vs{display:none}}
+.callout{border-left:3px solid var(--ink);padding:4px 0 4px 16px;max-width:76ch}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;font-size:14px;margin:0}
+.kv dt{color:var(--ink-3)} .kv dd{margin:0;min-width:0}
+
+/* charts */
+svg{display:block;overflow:visible;max-width:100%}
+svg text{fill:var(--ink-3);font:12px var(--f-text);font-variant-numeric:tabular-nums}
+svg text.lbl{fill:var(--ink);font-weight:500}
+svg text.strong{fill:var(--ink);font-weight:700}
+svg .grid{stroke:var(--rule-2);stroke-width:1;fill:none}
+svg .axis0{stroke:var(--ink-3);stroke-width:1;fill:none}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--paper);padding:6px 9px;border-radius:6px;font-size:12px;z-index:20;max-width:300px;line-height:1.4}
+
+/* findings and status */
+.verdict-group{display:grid;gap:4px;align-content:start}
+.nohold{columns:2 320px;column-gap:40px}
+.nohold .finding{break-inside:avoid}
+.finding{display:grid;gap:3px;padding:10px 0;border-bottom:1px solid var(--rule-2)}
+.finding .small{color:var(--ink-3)}
+details{border-top:1px solid var(--rule);padding-top:12px}
+details summary{cursor:pointer;font-weight:600;font-size:15px}
+details[open] summary{margin-bottom:14px}
+.status{font-weight:600;font-size:12px;padding:1px 7px;border-radius:4px;white-space:nowrap}
+.status.ok{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.status.check{color:var(--warn);background:var(--warn-bg)}
+.status.off{color:var(--ink-3);background:var(--wash)}
+@media (prefers-reduced-motion:no-preference){.game,.list > div{transition:background .12s}}
+</style>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="brand">NFL Predictive Intelligence Lab</div>
+    <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+    <div class="asof" id="asof"></div>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<div class="tip" id="tip" hidden></div>
+
+<script>const DATA=/*__DATA__*/null;</script>
+<script>
+"use strict";
+const D = DATA;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const pct = (x, d = 0) => x == null ? "–" : (100 * x).toFixed(d) + "%";
+const fx = (x, d = 3) => x == null ? "–" : (+x).toFixed(d);
+const sgn = (x, d = 1) => x == null ? "–" : (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d);
+const tz = {timeZone: "America/New_York"};
+const fmtSlot = iso => new Date(iso).toLocaleString("en-US", {...tz, weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}) + " ET";
+const fmtStamp = iso => new Date(iso).toLocaleString("en-US", {...tz, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"}) + " ET";
+const teamsBy = Object.fromEntries(D.teams.map(t => [t.team, t]));
+const nameOf = c => teamsBy[c]?.name || c;
+const nick = c => (teamsBy[c]?.name || c).split(" ").slice(-1)[0];
+const preds = D.predictions;
+const LB = Object.fromEntries(D.model.leaderboard.map(r => [r.model, r]));
+const cmp = (a, b, m = "log_loss") => D.model.comparisons.find(c => c.a === a && c.b === b && c.metric === m);
+const MODEL = {as_deployed: "As deployed", home_rate: "Home field only", record_pd: "Record and point differential", elo: "Elo rating",
+  elo_lr: "Elo plus schedule factors", lr: "Logistic regression", lr_inj: "Logistic plus injury reports", gbm: "Gradient boosting",
+  ensemble: "Stacked ensemble", market: "Betting market", model_plus_market: "Model blended into market"};
+
+/* tooltip: one shared element, follows any [data-tip] */
+const tip = $("#tip");
+function moveTip(e){ const t = e.target.closest?.("[data-tip]"); if (!t){ tip.hidden = true; return; }
+  tip.textContent = t.dataset.tip; tip.hidden = false;
+  tip.style.left = Math.max(8, Math.min(e.clientX + 14, innerWidth - 310)) + "px"; tip.style.top = (e.clientY + 14) + "px"; }
+document.addEventListener("mousemove", moveTip);
+document.addEventListener("focusin", e => { const t = e.target.closest?.("[data-tip]"); if (t){ const r = t.getBoundingClientRect(); moveTip({target: t, clientX: r.left, clientY: r.bottom}); } });
+document.addEventListener("focusout", () => { tip.hidden = true; });
+
+/* ---------- drawing helpers (SVG, one linear scale per axis) ---------- */
+const scale = (d0, d1, r0, r1) => v => r0 + (v - d0) * (r1 - r0) / ((d1 - d0) || 1);
+function ticks(lo, hi, n = 5){ const span = hi - lo || 1, raw = span / n, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw); const out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10)); return out; }
+
+function strip(p, lo, hi, mkt, big = false){
+  const a = 1 - p;
+  const rng = lo != null ? `<div class="rng" style="left:${(1 - hi) * 100}%;width:${(hi - lo) * 100}%" data-tip="Model range ${pct(lo)}–${pct(hi)} for the home team: how much the estimate moves when the model is refit, not the range of outcomes"></div>` : "";
+  const mk = mkt != null ? `<div class="mkt" style="left:${(1 - mkt) * 100}%" data-tip="Betting market: home team ${pct(mkt)}"></div>` : "";
+  return `<div class="strip ${big ? "big" : ""}" role="img" aria-label="Away ${pct(a)}, home ${pct(p)}${mkt != null ? ", market has home at " + pct(mkt) : ""}">
+    <div class="a" style="width:calc(${a * 100}% - 1px)"></div><div class="h" style="width:calc(${p * 100}% - 1px)"></div>
+    <div class="yl"></div><div class="mid"></div>${mk}${rng}</div>`;
+}
+const confBars = c => { const n = {High: 3, Medium: 2, Low: 1}[c] || 0;
+  return `<span class="bars" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`; };
+
+function lineChart({series, w = 680, h = 250, yFmt = v => v, xFmt = v => v, refY, label = ""}){
+  const pad = {l: 46, r: 70, t: 16, b: 26};
+  const xs = series.flatMap(s => s.points.map(p => p[0])), ys = series.flatMap(s => s.points.map(p => p[1])).filter(v => v != null);
+  if (!xs.length) return `<p class="note">No games played yet.</p>`;
+  let y0 = Math.min(...ys), y1 = Math.max(...ys);
+  if (refY != null){ y0 = Math.min(y0, refY); y1 = Math.max(y1, refY); }
+  const yt = ticks(y0, y1, 4); y0 = Math.min(y0, yt[0]); y1 = Math.max(y1, yt.at(-1));
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), X = scale(x0, x1, pad.l, w - pad.r), Y = scale(y0, y1, h - pad.b, pad.t);
+  const xt = ticks(x0, x1, Math.min(8, x1 - x0 || 1)).filter(Number.isInteger);
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px" role="img" aria-label="${esc(label)}">`;
+  yt.forEach(v => { s += `<line class="grid" x1="${pad.l}" x2="${w - pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l - 8}" y="${Y(v) + 4}" text-anchor="end">${yFmt(v)}</text>`; });
+  xt.forEach(v => { s += `<text x="${X(v)}" y="${h - 6}" text-anchor="middle">${xFmt(v)}</text>`; });
+  if (refY != null) s += `<line class="axis0" x1="${pad.l}" x2="${w - pad.r}" y1="${Y(refY)}" y2="${Y(refY)}"/>`;
+  const ends = [];
+  series.forEach(se => {
+    const pts = se.points.filter(p => p[1] != null);
+    if (pts.length > 1) s += `<polyline points="${pts.map(p => `${X(p[0])},${Y(p[1])}`).join(" ")}" fill="none" stroke="${se.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach((p, i) => { const last = i === pts.length - 1;
+      s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${last ? 4.5 : 2.5}" fill="${se.color}" stroke="var(--paper)" stroke-width="${last ? 2 : 0}"/>`;
+      s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="10" fill="transparent" data-tip="${esc(se.name)}, ${esc(xFmt(p[0]))}: ${esc(yFmt(p[1]))}${p[2] ? " (" + esc(p[2]) + ")" : ""}"/>`; });
+    if (pts.length) ends.push({y: Y(pts.at(-1)[1]), x: X(pts.at(-1)[0]), name: se.short || se.name});
+  });
+  ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+  ends.forEach(e => { s += `<text class="lbl" x="${e.x + 10}" y="${e.y + 4}">${esc(e.name)}</text>`; });
+  return s + "</svg>";
+}
+
+/* rows on one horizontal axis: a dot, an optional whisker, an optional starting point */
+function dotRows(rows, {lo, hi, fmt, w = 680, rowH = 30, labelW = 230, ref, refLabel, tickFmt}){
+  const valW = 96, h = rows.length * rowH + 30, X = scale(lo, hi, labelW, w - valW);
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px" role="img">`;
+  ticks(lo, hi, 4).forEach(v => { s += `<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="2" y2="${h - 22}"/><text x="${X(v)}" y="${h - 4}" text-anchor="middle">${(tickFmt || fmt)(v)}</text>`; });
+  if (ref != null) s += `<line class="axis0" x1="${X(ref)}" x2="${X(ref)}" y1="0" y2="${h - 22}"/>${refLabel ? `<text x="${X(ref) - 4}" y="10" text-anchor="end">${esc(refLabel)}</text>` : ""}`;
+  rows.forEach((r, i) => { const y = 14 + i * rowH;
+    s += `<text class="${r.strong ? "strong" : "lbl"}" x="0" y="${y + 4}">${esc(r.label)}</text>`;
+    if (r.lo != null) s += `<line x1="${X(r.lo)}" x2="${X(r.hi)}" y1="${y}" y2="${y}" stroke="${r.color || "var(--ink-2)"}" stroke-width="2" stroke-linecap="round" opacity=".45"/>`;
+    if (r.from != null) s += `<line x1="${X(r.from)}" x2="${X(r.v)}" y1="${y}" y2="${y}" stroke="var(--ink-3)" stroke-width="1.5"/><circle cx="${X(r.from)}" cy="${y}" r="4" fill="var(--paper)" stroke="var(--ink-3)" stroke-width="1.5"/>`;
+    s += `<circle cx="${X(r.v)}" cy="${y}" r="${r.strong ? 6 : 5}" fill="${r.color || "var(--ink)"}" stroke="var(--paper)" stroke-width="2"/>`;
+    s += `<text x="${w}" y="${y + 4}" text-anchor="end" class="${r.strong ? "strong" : ""}">${esc(r.text ?? fmt(r.v))}</text>`;
+    s += `<rect x="0" y="${y - rowH / 2}" width="${w}" height="${rowH}" fill="transparent" data-tip="${esc(r.tip || r.label + ": " + (r.text ?? fmt(r.v)))}"/>`; });
+  return s + "</svg>";
+}
+
+function sortTable(el, rows, cols, {initial, dir = -1} = {}){
+  let key = initial || cols[0].key, d = dir;
+  const draw = () => {
+    const r = rows.slice().sort((x, y) => { const a = x[key], b = y[key]; if (a == null) return 1; if (b == null) return -1; return (a > b ? 1 : a < b ? -1 : 0) * d; });
+    el.innerHTML = `<div class="tbl"><table><thead><tr>${cols.map(c => `<th class="sort ${c.r ? "r" : ""}" data-k="${c.key}" tabindex="0" aria-sort="${c.key === key ? (d > 0 ? "ascending" : "descending") : "none"}">${esc(c.label)}${c.key === key ? (d > 0 ? " ↑" : " ↓") : ""}</th>`).join("")}</tr></thead>
+      <tbody>${r.map(row => `<tr>${cols.map(c => `<td class="${c.r ? "r" : ""} ${c.cls || ""}">${c.fmt ? c.fmt(row[c.key], row) : esc(row[c.key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    el.querySelectorAll("th").forEach(th => { const go = () => { const k = th.dataset.k; d = key === k ? -d : -1; key = k; draw(); };
+      th.onclick = go; th.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } }; });
+  };
+  draw();
+}
+
+/* ---------- state & navigation ---------- */
+const PAGES = [["week", "This week", pageWeek], ["matchup", "Matchup", pageMatchup], ["record", "Track record", pageRecord], ["data", "Data", pageData]];
+let state = {week: D.meta.official_week, sort: "kickoff", game: preds.find(p => p.status === "official")?.game_id, cal: D.meta.selection.production_model,
+  rs: String(D.meta.season), rw: "all", rsort: "week"};
+try { Object.assign(state, JSON.parse(localStorage.getItem("nfl-lab-v2") || "{}")); } catch (e) {}
+if (!preds.some(p => p.game_id === state.game)) state.game = preds[0].game_id;
+if (!preds.some(p => p.week === state.week)) state.week = D.meta.official_week;
+const save = () => { try { localStorage.setItem("nfl-lab-v2", JSON.stringify(state)); } catch (e) {} };
+
+function go(id, {scroll = true} = {}){
+  const page = PAGES.find(p => p[0] === id) || PAGES[0];
+  document.querySelectorAll("#tabs button").forEach(b => { if (b.dataset.id === page[0]) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  const main = $("#main"); main.innerHTML = ""; const sec = document.createElement("section"); sec.className = "page"; main.appendChild(sec);
+  page[2](sec);
+  try { history.replaceState(null, "", "#" + page[0]); } catch (e) {}
+  if (scroll) window.scrollTo(0, 0);
+}
+function openGame(gid){ state.game = gid; save(); go("matchup"); }
+document.addEventListener("click", e => { const g = e.target.closest("[data-game]"); if (g) openGame(g.dataset.game); });
+document.addEventListener("keydown", e => { const g = e.target.closest?.("div[data-game]"); if (g && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); openGame(g.dataset.game); } });
+
+function masthead(){
+  $("#tabs").innerHTML = PAGES.map(p => `<button data-id="${p[0]}">${p[1]}</button>`).join("");
+  $("#tabs").onclick = e => { const b = e.target.closest("button"); if (b) go(b.dataset.id); };
+  const ageH = (Date.now() - new Date(D.meta.generated_at).getTime()) / 36e5;
+  const age = ageH < 1 ? `${Math.max(1, Math.round(ageH * 60))} minutes ago` : ageH < 48 ? `${Math.round(ageH)} hours ago` : `${Math.round(ageH / 24)} days ago`;
+  $("#asof").innerHTML = `Data as of <b>${fmtStamp(D.meta.generated_at)}</b>, ${age}`;
+  $("#asof").dataset.tip = "This page is a snapshot. Rerun scripts/run_pipeline.py to refresh it.";
+}
+
+/* ---------- This week ---------- */
+function gameRow(p){
+  const fav = p.p_home >= .5 ? "home" : "away";
+  const qbFlag = p.flags.find(f => f.startsWith("QB conflict"));
+  const side = s => { const code = p[s + "_team"], v = s === "home" ? p.p_home : p.p_away, lead = s === fav;
+    const t = `<span class="tm"><b><span class="${s}-dot"></span>${code}</b><span>${esc(nick(code))}</span></span>`;
+    const n = `<span class="pct ${lead ? "lead" : "trail"}">${Math.round(v * 100)}<small>%</small></span>`;
+    return `<div class="side ${s}">${s === "away" ? t + n : n + t}</div>`; };
+  return `<button class="game" data-game="${p.game_id}" aria-label="${esc(nameOf(p.away_team))} at ${esc(nameOf(p.home_team))}: ${p.predicted_winner} ${pct(Math.max(p.p_home, p.p_away))}. Open matchup.">
+    ${side("away")}
+    <div class="mid-col">${strip(p.p_home, p.p_lo, p.p_hi, p.p_market)}
+      <div class="meta"><span>Market: ${p.p_market != null ? p.home_team + " " + pct(p.p_market) : "no line yet"}</span><span>Model range: ${pct(p.p_lo)}–${pct(p.p_hi)}</span></div></div>
+    ${side("home")}
+    <div class="conf"><span>${confBars(p.confidence)}${p.confidence} confidence</span>${qbFlag ? `<span class="flag">Starting QB unclear</span>` : ""}</div>
+  </button>`;
+}
+
+function finalRow(f){
+  const homeWon = f.home_score > f.away_score, w = homeWon ? f.home_team : f.away_team, l = homeWon ? f.away_team : f.home_team;
+  const ws = Math.max(f.home_score, f.away_score), ls = Math.min(f.home_score, f.away_score);
+  const pickP = f.pick === f.home_team ? f.p_home : 1 - f.p_home;
+  const verdict = f.tie ? `<span class="faint">Tie</span>` : `<span class="${f.correct ? "pos" : "neg"}">${f.correct ? "✓ Model right" : "✗ Model wrong"}</span>`;
+  return `<div data-game-final="${f.game_id}"><span>${f.tie ? `${f.away_team} ${f.away_score}, ${f.home_team} ${f.home_score}` : `<b>${esc(nick(w))} ${ws}</b>, ${esc(nick(l))} ${ls}`}
+    <span class="faint small"> Model had ${f.pick} at ${pct(pickP)}${f.p_market != null ? `, market had ${f.home_team} at ${pct(f.p_market)}` : ""}; ${f.confidence.toLowerCase()} confidence</span></span>${verdict}</div>`;
+}
+
+function pageWeek(el){
+  const weeks = [...new Set(preds.map(p => p.week))].sort((a, b) => a - b);
+  const wk = preds.filter(p => p.week === state.week);
+  const provisional = state.week !== D.meta.official_week;
+  const injCheck = (D.health.content_freshness || []).find(c => c.feed.startsWith("injury report"));
+  const qbConflicts = wk.filter(p => p.flags.some(f => f.startsWith("QB conflict")));
+  const fin = (D.archive.finals || []).filter(f => f.week === state.week);
+  el.innerHTML = `
+  <div class="hero">
+    <div class="hero-row"><h1>Week ${state.week}</h1>
+      <div class="seg" role="group" aria-label="Week">${weeks.map(w => `<button data-w="${w}" aria-pressed="${w === state.week}">Week ${w}${w !== D.meta.official_week ? ", early look" : ""}</button>`).join("")}</div></div>
+    <p class="dek">${provisional
+      ? `An early look at Week ${state.week}. These numbers will move once Week ${D.meta.official_week} is played and injury reports come out.`
+      : `Win chances for ${fin.length ? `the ${wk.length} games still to play` : `all ${wk.length} games`}, from data current to ${fmtStamp(D.meta.generated_at)}. ${injCheck && !injCheck.ok ? "Most teams hadn't filed injury reports yet, and " : ""}${qbConflicts.length} game${qbConflicts.length === 1 ? " has" : "s have"} an unsettled starting quarterback, the input that moves these numbers most.`}</p>
+  </div>
+  <div class="sec">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Order games">${[["kickoff", "By kickoff"], ["close", "Closest first"], ["gap", "Biggest gap with market"]].map(([k, n]) => `<button data-s="${k}" aria-pressed="${state.sort === k}">${n}</button>`).join("")}</div>
+      <span class="note">Each bar splits the win chance: away team in orange, home team in blue. The tick above marks the betting market; the bracket below is the model's own range.</span>
+    </div>
+    <div id="games"></div>
+  </div>
+  ${fin.length ? `<div class="sec"><div class="sec-head"><h2>Final</h2><span class="note">The last prediction saved before kickoff, against what happened.</span></div>
+    <div class="list">${fin.map(finalRow).join("")}</div></div>` : ""}
+  <div class="cols">
+    <div class="sec"><h2>Quarterbacks to watch</h2>
+      <p class="note">How far each team's chance falls if its listed starter sits and the depth-chart backup plays. Simulated by the model, not observed.</p>
+      <div class="list" id="qbs"></div></div>
+    <div class="sec"><h2>Where the market disagrees</h2>
+      <p class="note">The model's chance for the home team against the betting market's. In past seasons the market was usually closer, so a wide gap often means news the model hasn't seen.</p>
+      <div class="list" id="gaps"></div></div>
+  </div>
+  <div class="sec"><div class="sec-head"><h2>Team ratings</h2><span class="note">Entering Week ${D.meta.official_week}. Net EPA is offense minus defense, per play; above zero is better than average. Click a column to sort.</span></div><div id="teams"></div></div>`;
+
+  const draw = () => {
+    const rows = wk.slice();
+    if (state.sort === "close") rows.sort((a, b) => Math.abs(a.p_home - .5) - Math.abs(b.p_home - .5));
+    if (state.sort === "gap") rows.sort((a, b) => Math.abs(b.p_home - (b.p_market ?? b.p_home)) - Math.abs(a.p_home - (a.p_market ?? a.p_home)));
+    if (state.sort === "kickoff"){
+      rows.sort((a, b) => a.kickoff_utc.localeCompare(b.kickoff_utc));
+      const slots = []; rows.forEach(p => { const k = fmtSlot(p.kickoff_utc); if (!slots.length || slots.at(-1).k !== k) slots.push({k, g: []}); slots.at(-1).g.push(p); });
+      $("#games").innerHTML = slots.map(s => `<div class="slot"><div class="slot-h">${esc(s.k)}</div>${s.g.map(gameRow).join("")}</div>`).join("");
+    } else $("#games").innerHTML = `<div class="slot">${rows.map(gameRow).join("")}</div>`;
+  };
+  el.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { state.week = +b.dataset.w; save(); go("week", {scroll: false}); });
+  el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { state.sort = b.dataset.s; save();
+    el.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
+  draw();
+
+  const qbs = (D.players.qbs || []).filter(q => q.delta_pp != null).sort((a, b) => a.delta_pp - b.delta_pp).slice(0, 8);
+  $("#qbs").innerHTML = qbs.map(q => `<div><span><b>${q.team}</b> ${esc(q.qb)} <span class="faint">to ${esc(q.backup)}</span></span><span class="neg">${sgn(q.delta_pp)} pts</span></div>`).join("");
+  const gaps = preds.filter(p => p.week === D.meta.official_week && p.p_market != null).map(p => ({p, d: p.p_home - p.p_market}))
+    .sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 6);
+  $("#gaps").innerHTML = gaps.map(({p, d}) => `<div data-game="${p.game_id}" role="button" style="cursor:pointer" tabindex="0"><span>${p.away_team} at <b>${p.home_team}</b> <span class="faint">model ${pct(p.p_home)}, market ${pct(p.p_market)}</span></span><span>${sgn(d * 100)} pts</span></div>`).join("");
+  sortTable($("#teams"), D.teams, [
+    {key: "team", label: "Team", fmt: v => `<b>${v}</b> <span class="faint">${esc(nick(v))}</span>`},
+    {key: "elo", label: "Elo", r: 1, fmt: v => fx(v, 0)},
+    {key: "wins", label: "Record", r: 1, fmt: (v, r) => `${v}–${r.losses}${r.ties ? "–" + r.ties : ""}`},
+    {key: "net_epa", label: "Net EPA", r: 1, fmt: v => sgn(v, 3)},
+    {key: "season_pd", label: "Point diff.", r: 1, fmt: v => v > 0 ? "+" + v : v},
+    {key: "qb", label: "Starting QB", fmt: (v, r) => `${esc(v || "–")} <span class="faint">${r.qb_rating != null ? sgn(r.qb_rating, 3) : ""}</span>`},
+    {key: "remaining_opp_elo", label: "Schedule left", r: 1, fmt: v => fx(v, 0)}], {initial: "elo"});
+}
+
+/* ---------- Matchup ---------- */
+const TAPE = [["Net EPA per play", "net_epa", 1, 3], ["Pass offense, EPA per dropback", "off_pass", 1, 3], ["Run offense, EPA per carry", "off_rush", 1, 3],
+  ["Pass defense, EPA allowed", "def_pass", -1, 3], ["Run defense, EPA allowed", "def_rush", -1, 3], ["Success rate", "off_sr", 1, 3],
+  ["Explosive play rate", "off_expl", 1, 3], ["Sack rate allowed", "off_sack", -1, 3], ["Takeaways per play", "def_to", 1, 4],
+  ["Third-down conversion", "off_3d", 1, 3], ["Special teams, EPA per game", "st_epa", 1, 2], ["Point differential per game", "pt_diff", 1, 1]];
+
+function pageMatchup(el){
+  const p = preds.find(x => x.game_id === state.game) || preds[0];
+  const H = teamsBy[p.home_team], A = teamsBy[p.away_team], v = p.venue;
+  const lastWk = D.players.injury_weeks.at(-1);
+  let injWk = lastWk, inj = D.players.injuries.filter(x => (x.team === p.home_team || x.team === p.away_team) && x.week === lastWk);
+  if (!inj.length){ injWk = D.players.injury_weeks.at(-2); inj = D.players.injuries.filter(x => (x.team === p.home_team || x.team === p.away_team) && x.week === injWk); }
+  const h2h = D.matchups[p.game_id]?.h2h || [];
+  const shortLabel = l => l.replace(" (Elo, efficiency, results, form)", "");
+  el.innerHTML = `
+  <div class="hero">
+    <div class="controls"><label class="ctl" for="gsel">Game <select id="gsel">${[...new Set(preds.map(x => x.week))].map(w => `<optgroup label="Week ${w}">${preds.filter(x => x.week === w).map(x => `<option value="${x.game_id}" ${x.game_id === p.game_id ? "selected" : ""}>${esc(nameOf(x.away_team))} at ${esc(nameOf(x.home_team))}</option>`).join("")}</optgroup>`).join("")}</select></label></div>
+    <div class="mu-head">
+      <div class="side"><span class="name"><span class="away-dot"></span>${esc(A.name)}</span><span class="big" style="color:${p.p_away >= .5 ? "var(--ink)" : "var(--ink-3)"}">${Math.round(p.p_away * 100)}<small style="font-size:.45em">%</small></span></div>
+      <span class="vs">at</span>
+      <div class="side home"><span class="name">${esc(H.name)}<span class="home-dot" style="margin:0 0 0 8px"></span></span><span class="big" style="color:${p.p_home >= .5 ? "var(--ink)" : "var(--ink-3)"}">${Math.round(p.p_home * 100)}<small style="font-size:.45em">%</small></span></div>
+    </div>
+    ${strip(p.p_home, p.p_lo, p.p_hi, p.p_market, true)}
+    <p class="dek" style="margin-top:8px">${fmtSlot(p.kickoff_utc)} at ${esc(v.stadium)}. ${confBars(p.confidence)}<b>${p.confidence} confidence.</b> The model's range for ${esc(nick(p.home_team))} runs from ${pct(p.p_lo)} to ${pct(p.p_hi)}, and the betting market has them at ${pct(p.p_market)}.${p.status !== "official" ? " This is an early look; the week before hasn't been played." : ""}</p>
+    <div class="controls">${p.flags.map(f => `<span class="flag">${esc(f.replace("QB conflict: ", "Starting QB unclear: "))}</span>`).join("")}</div>
+  </div>
+
+  <div class="sec"><h2>What moved the needle</h2>
+    <p class="note">A typical home team starts at ${pct(p.baseline_p)}. Each group of inputs pushes that toward ${esc(nick(p.home_team))} (right, blue) or ${esc(nick(p.away_team))} (left, orange). The thin line is the range across refits of the model; a faded bar crossing zero means the direction isn't reliable. These are the model's reasons, not proof of cause.</p>
+    <div id="needle"></div></div>
+
+  <div class="cols">
+    <div class="sec"><h2>Five readings</h2><p class="note">Chance ${esc(nick(p.home_team))} wins, by model. Logistic regression is the one this site reports; the rest are for comparison.</p><div id="models"></div></div>
+    <div class="sec"><h2>What if</h2><p class="note">The same model, rerun with one input changed. Simulations, not forecasts.</p><div id="scen"></div></div>
+  </div>
+
+  <div class="sec"><h2>Tale of the tape</h2>
+    <p class="note">Ratings entering this game. Recent games count more, and early-season numbers are pulled toward the league average. The better side is in bold.</p>
+    <div class="tbl"><table><thead><tr><th class="r">${esc(nick(p.away_team))}</th><th style="text-align:center">Measure</th><th>${esc(nick(p.home_team))}</th></tr></thead><tbody>
+      ${[["Elo rating", p.inputs.elo_away, p.inputs.elo_home, 1, 0], ["Starting QB rating", p.inputs.away_qb_rating, p.inputs.home_qb_rating, 1, 3]].concat(TAPE.map(([l, k, d, n]) => [l, A[k], H[k], d, n]))
+        .map(([l, a, h, d, n]) => { const aw = (a - h) * d > 0, hw = (h - a) * d > 0;
+          const lab = l === "Starting QB rating" ? `${l}<div class="faint small">${esc(p.inputs.away_qb)} and ${esc(p.inputs.home_qb)}</div>` : l;
+          return `<tr><td class="r" style="${aw ? "font-weight:700" : ""}">${fx(a, n)}</td><td style="text-align:center" class="muted">${lab}</td><td style="${hw ? "font-weight:700" : ""}">${fx(h, n)}</td></tr>`; }).join("")}
+    </tbody></table></div></div>
+
+  <div class="sec"><h2>This season, game by game</h2><p class="note">Net EPA per play in each game, offense minus defense. Single games swing a lot; the ratings above smooth this out.</p><div id="form"></div></div>
+
+  <div class="cols">
+    <div class="sec"><h2>Rest, travel and venue</h2><dl class="kv">
+      <dt>Rest</dt><dd>${esc(nick(p.away_team))} ${v.away_rest} days, ${esc(nick(p.home_team))} ${v.home_rest} days${v.away_rest >= 12 ? `; ${esc(nick(p.away_team))} off a bye` : ""}${v.home_rest >= 12 ? `; ${esc(nick(p.home_team))} off a bye` : ""}</dd>
+      <dt>Travel</dt><dd>${v.neutral ? "Neutral site" : `${esc(nick(p.away_team))} travel ${Number(v.travel_miles).toLocaleString()} miles${v.tz_shift ? `, ${Math.abs(v.tz_shift)} hour${Math.abs(v.tz_shift) === 1 ? "" : "s"} ${v.tz_shift > 0 ? "east" : "west"}` : " in the same time zone"}`}</dd>
+      <dt>Venue</dt><dd>${esc(v.stadium)}, ${esc(v.roof)}${v.div_game ? "; division game" : ""}</dd>
+      <dt>Betting line</dt><dd>${v.spread_line != null ? (v.spread_line > 0 ? `${esc(nick(p.home_team))} by ${v.spread_line}` : `${esc(nick(p.away_team))} by ${Math.abs(v.spread_line)}`) : "–"}, total ${v.total_line ?? "–"}</dd>
+      <dt>Weather</dt><dd class="muted">${v.roof === "dome" || v.roof === "closed" ? "Indoors." : "No forecast feed is connected. Actual game weather didn't improve past predictions."}</dd>
+      <dt>Quarterbacks</dt><dd>${esc(p.inputs.away_qb)} and ${esc(p.inputs.home_qb)}, as listed in the schedule</dd></dl></div>
+    <div class="sec"><h2>Last meetings</h2><p class="note">Context only; the model doesn't use head-to-head history.</p>
+      <div class="list">${h2h.map(g => `<div><span>${g.season}, week ${g.week}: ${g.away} ${g.as}, ${g.home} ${g.hs}</span><span class="faint small">${esc(g.away_qb)} and ${esc(g.home_qb)}</span></div>`).join("") || `<div><span class="faint">No meetings since 2003.</span></div>`}</div></div>
+  </div>
+
+  <div class="sec"><h2>Injury report</h2>
+    <p class="note">${injWk === lastWk ? `Week ${lastWk} report.` : `Neither team has filed a Week ${lastWk} report yet, so this is Week ${injWk}.`} Snap share is the player's average over his last four games. Only quarterbacks change the model's number; other injuries are listed for context because they didn't improve past predictions.</p>
+    <div class="tbl"><table><thead><tr><th>Team</th><th>Player</th><th>Pos.</th><th>Status</th><th>Practice</th><th>Injury</th><th class="r">Offense snaps</th><th class="r">Defense snaps</th></tr></thead><tbody>
+    ${inj.slice(0, 22).map(x => `<tr><td>${x.team}</td><td>${esc(x.player)}</td><td>${x.pos}</td><td class="${x.status === "Out" ? "neg" : ""}">${x.status}</td><td class="muted small">${esc((x.practice || "").replace(/ in Practice$/i, ""))}</td><td>${esc(x.injury || "")}</td><td class="r">${pct(x.snap_off)}</td><td class="r">${pct(x.snap_def)}</td></tr>`).join("") || `<tr><td colspan="8" class="faint">No players listed.</td></tr>`}
+    </tbody></table></div></div>`;
+
+  $("#gsel").onchange = e => openGame(e.target.value);
+
+  const f = p.factors, m = Math.max(5, ...f.flatMap(x => [Math.abs(x.lo_pp ?? x.effect_pp), Math.abs(x.hi_pp ?? x.effect_pp)]));
+  const lim = Math.ceil(m / 5) * 5, w = 680, lw = 250, rowH = 50, X = scale(-lim, lim, lw, w - 24), H0 = f.length * rowH;
+  let s = `<svg viewBox="0 0 ${w} ${H0 + 30}" width="100%" style="max-width:${w}px" role="img" aria-label="What moved the prediction">`;
+  ticks(-lim, lim, 4).forEach(t => { s += `<line class="${t === 0 ? "axis0" : "grid"}" x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H0 + 4}"/><text x="${X(t)}" y="${H0 + 22}" text-anchor="middle">${t === 0 ? "0" : sgn(t, 0) + " pts"}</text>`; });
+  f.forEach((x, i) => { const y = i * rowH + 20, col = x.effect_pp >= 0 ? "var(--home)" : "var(--away)", a = Math.min(X(0), X(x.effect_pp)), b = Math.max(X(0), X(x.effect_pp));
+    s += `<text class="lbl" x="0" y="${y}">${esc(shortLabel(x.label))}</text>`;
+    s += `<text x="0" y="${y + 17}" style="font-size:12px">${sgn(x.effect_pp)} pts${x.stable === false ? ", direction uncertain" : ""}</text>`;
+    if (x.lo_pp != null) s += `<line x1="${X(x.lo_pp)}" x2="${X(x.hi_pp)}" y1="${y + 4}" y2="${y + 4}" stroke="var(--ink-3)" stroke-width="1.5"/>`;
+    s += `<rect x="${a}" y="${y - 4}" width="${Math.max(2, b - a)}" height="16" rx="3" fill="${col}" ${x.stable === false ? 'fill-opacity=".4"' : ""}/>`;
+    s += `<rect x="0" y="${y - rowH / 2 + 2}" width="${w}" height="${rowH - 4}" fill="transparent" data-tip="${esc(x.detail || "")}"/>`; });
+  $("#needle").innerHTML = s + "</svg>" + `<div class="list" style="margin-top:4px">${f.map(x => `<div><span class="small"><b>${esc(shortLabel(x.label))}.</b> <span class="muted">${esc(x.detail || "")}</span></span><span class="small faint">${x.lo_pp != null ? `${sgn(x.lo_pp)} to ${sgn(x.hi_pp)}` : ""}</span></div>`).join("")}</div>`;
+
+  const rows = [["Logistic regression", p.p_lr, true], ["Elo rating", p.p_elo], ["Gradient boosting", p.p_gbm], ["Stacked ensemble", p.p_ensemble], ["Betting market", p.p_market]]
+    .filter(r => r[1] != null).map(([l, val, st]) => ({label: l, v: val * 100, strong: st, color: l === "Betting market" ? "var(--ink-3)" : "var(--home)", text: pct(val)}));
+  $("#models").innerHTML = dotRows(rows, {lo: 0, hi: 100, fmt: v => v.toFixed(0) + "%", tickFmt: v => v + "%", ref: 50, labelW: 160, w: 520});
+  const sc = p.scenarios.map(x => ({label: x.label.replace(" unavailable → ", " out, ").replace("Equal rest (no bye/short week)", "Equal rest"),
+    v: x.p_home * 100, from: p.p_home * 100, text: `${pct(x.p_home)} (${sgn((x.p_home - p.p_home) * 100, 0)})`, tip: x.method}));
+  $("#scen").innerHTML = dotRows(sc, {lo: 0, hi: 100, fmt: v => v.toFixed(0) + "%", tickFmt: v => v + "%", ref: 50, labelW: 250, w: 600, rowH: 34}) +
+    `<p class="note" style="margin-top:6px">Hollow dot: today's ${pct(p.p_home)} for ${esc(nick(p.home_team))}. Filled dot: the simulated chance. Hover a row for the method.</p>`;
+
+  const ser = (t, col) => ({name: t.name, short: t.team, color: col, points: t.series.filter(g => g.completed && g.g_net_epa != null).map(g => [g.week, g.g_net_epa, `${g.home ? "vs" : "at"} ${g.opp}, ${g.pf}–${g.pa}`])});
+  $("#form").innerHTML = lineChart({series: [ser(A, "var(--away)"), ser(H, "var(--home)")], yFmt: v => sgn(v, 2), xFmt: v => "Wk " + v, refY: 0, label: "Net EPA by game", h: 230}) +
+    `<div class="legend"><span><i style="background:var(--away)"></i>${esc(A.name)}</span><span><i style="background:var(--home)"></i>${esc(H.name)}</span></div>`;
+}
+
+/* ---------- results explorer: replay picks since 2010 plus live picks, by season and week ---------- */
+const POST = {WC: [1, "Wild card"], DIV: [2, "Divisional"], CON: [3, "Conference"], SB: [4, "Super Bowl"]};
+const weekKey = r => r.gt && r.gt !== "REG" ? r.gt : "w" + r.w;
+const weekLabel = k => k.startsWith("w") ? "Week " + k.slice(1) : POST[k][1];
+const weekOrder = k => k.startsWith("w") ? +k.slice(1) : 100 + POST[k][0];
+function resultRows(){
+  const live = new Map((D.archive.finals || []).filter(f => !f.tie).map(f => [f.game_id, f]));
+  const rows = D.model.games.filter(g => g.lr != null && !live.has(g.g)).map(g => ({id: g.g, s: g.s, wk: weekKey(g), a: g.a, h: g.h, as: g.as, hs: g.hs,
+    y: g.y, p: g.lr, m: g.market, src: "Replay"}));
+  live.forEach(f => rows.push({id: f.game_id, s: D.meta.season, wk: "w" + f.week, a: f.away_team, h: f.home_team, as: f.away_score, hs: f.home_score,
+    y: f.home_score > f.away_score ? 1 : 0, p: f.p_home, m: f.p_market, src: "Live"}));
+  rows.forEach(r => { r.ok = (r.p >= .5) === (r.y === 1); r.conf = Math.abs(r.p - .5); r.miss = r.ok ? -r.conf : r.conf; r.ll = -Math.log(r.y ? r.p : 1 - r.p);
+    r.mll = r.m == null ? null : -Math.log(r.y ? r.m : 1 - r.m); });
+  return rows;
+}
+let RESULTS = null;
+function drawResults(){
+  RESULTS ??= resultRows();
+  const seasons = [...new Set(RESULTS.map(r => r.s))].sort((a, b) => b - a);
+  if (state.rs !== "all" && !seasons.includes(+state.rs)) state.rs = String(seasons[0]);
+  $("#rs").innerHTML = `<option value="all" ${state.rs === "all" ? "selected" : ""}>All seasons</option>` + seasons.map(x => `<option value="${x}" ${String(x) === state.rs ? "selected" : ""}>${x}</option>`).join("");
+  const inSeason = RESULTS.filter(r => state.rs === "all" || r.s === +state.rs);
+  const wks = [...new Set(inSeason.map(r => r.wk))].sort((a, b) => weekOrder(a) - weekOrder(b));
+  const groups = [["all", "All weeks"], ["reg", "Regular season"], ...(wks.some(k => !k.startsWith("w")) ? [["post", "Playoffs"]] : [])];
+  if (![...groups.map(g => g[0]), ...wks].includes(state.rw)) state.rw = "all";
+  $("#rw").innerHTML = groups.map(([k, n]) => `<option value="${k}" ${state.rw === k ? "selected" : ""}>${n}</option>`).join("") +
+    `<optgroup label="${state.rs === "all" ? "Week (every season)" : "Week"}">${wks.map(k => `<option value="${k}" ${state.rw === k ? "selected" : ""}>${weekLabel(k)}</option>`).join("")}</optgroup>`;
+  const sel = inSeason.filter(r => state.rw === "all" || (state.rw === "reg" ? r.wk.startsWith("w") : state.rw === "post" ? !r.wk.startsWith("w") : r.wk === state.rw));
+  const sorters = {week: (a, b) => b.s - a.s || weekOrder(b.wk) - weekOrder(a.wk) || a.id.localeCompare(b.id), conf: (a, b) => b.conf - a.conf, upset: (a, b) => b.miss - a.miss};
+  sel.sort(sorters[state.rsort] || sorters.week);
+  const n = sel.length, right = sel.filter(r => r.ok).length, withM = sel.filter(r => r.m != null), mRight = withM.filter(r => (r.m >= .5) === (r.y === 1)).length;
+  const avg = (a, k) => a.reduce((t, r) => t + r[k], 0) / a.length;
+  const scope = `${state.rs === "all" ? "All seasons" : state.rs}, ${state.rw === "all" ? "all weeks" : state.rw === "reg" ? "regular season" : state.rw === "post" ? "playoffs" : state.rw.startsWith("w") ? weekLabel(state.rw).toLowerCase() : weekLabel(state.rw)}`;
+  $("#rsum").innerHTML = n ? `<b>${scope}:</b> the model picked ${right} of ${n} winners (${pct(right / n, 1)}); the market picked ${mRight} of ${withM.length}.` +
+    ` Log loss ${fx(avg(sel, "ll"))} for the model, ${withM.length ? fx(avg(withM, "mll")) : "–"} for the market.${n < 50 ? ` <span class="faint">${n === 1 ? "One game is" : n + " games are"} too few to judge.</span>` : ""}` : `<span class="faint">No finished games for this selection.</span>`;
+  const CAP = 300, show = sel.slice(0, CAP);
+  $("#rtable").innerHTML = n ? `<div class="tbl" style="max-height:520px;overflow:auto"><table><thead><tr>${state.rs === "all" ? "<th>Season</th>" : ""}<th>Week</th><th>Game</th><th class="r">Final</th><th class="r">Model, home</th><th class="r">Market, home</th><th>Model pick</th><th>Source</th></tr></thead><tbody>${show.map(r => {
+      const pick = r.p >= .5 ? r.h : r.a;
+      return `<tr>${state.rs === "all" ? `<td>${r.s}</td>` : ""}<td>${weekLabel(r.wk)}</td><td>${r.a} at ${r.h}</td><td class="r">${r.as}–${r.hs}</td><td class="r">${pct(r.p)}</td><td class="r">${pct(r.m)}</td><td class="${r.ok ? "pos" : "neg"}">${pick} ${r.ok ? "✓" : "✗"}</td><td class="${r.src === "Live" ? "" : "faint"}">${r.src}</td></tr>`; }).join("")}</tbody></table></div>` +
+    (n > CAP ? `<p class="note" style="margin-top:6px">Showing ${CAP} of ${n.toLocaleString()} games. Pick a season or week to narrow it down; the summary above covers all ${n.toLocaleString()}.</p>` : "") : "";
+  $("#rs").onchange = e => { state.rs = e.target.value; save(); drawResults(); };
+  $("#rw").onchange = e => { state.rw = e.target.value; save(); drawResults(); };
+  document.querySelectorAll("[data-rsort]").forEach(b => b.onclick = () => { state.rsort = b.dataset.rsort; save();
+    document.querySelectorAll("[data-rsort]").forEach(x => x.setAttribute("aria-pressed", x === b)); drawResults(); });
+}
+
+/* ---------- Track record ---------- */
+function pageRecord(el){
+  const M = D.model;
+  const vElo = cmp("as_deployed", "elo"), vMkt = cmp("as_deployed", "market"), lrElo = cmp("lr", "elo"), blend = cmp("model_plus_market", "market");
+  const wed = M.ablations.find(a => a.variant === "info_prev_starter");
+  const beatsElo = vElo.ci_hi < 0, marketBetter = vMkt.ci_lo > 0;
+  const [w0, w1] = D.meta.backtest_window;
+  const thou = x => (Math.abs(x) * 1000).toFixed(1);
+  const share = r => r >= .9 ? "about all" : r >= .7 ? "most" : r >= .45 ? "about half" : r >= .25 ? "about a third" : "a small part";
+  const headline = `${beatsElo ? "It edges out a simple Elo rating" : "So far it hasn't beaten a simple Elo rating"}${marketBetter ? ", and the betting market beats both." : "."}`;
+  el.innerHTML = `
+  <div class="hero"><h1 class="statement">${headline}</h1>
+    <p class="dek">Every completed game from ${w0} to now, ${D.meta.n_backtest.toLocaleString()} in all, was predicted using only what was known before kickoff, by models trained on earlier seasons. Here is how those predictions held up.</p></div>
+
+  <div class="sec"><div class="sec-head"><h2>Every model, scored</h2></div>
+    <p class="note">Log loss rewards confident correct calls and punishes confident misses. Lower is better; always saying 50% scores 0.693. The second number is the share of winners picked.</p>
+    <div id="lb"></div>
+    <div class="callout small"><p><b>Why "as deployed" is the number to quote.</b> It replays each season with whichever model the selection rule would have picked from earlier seasons only. Choosing the best line in this table after the fact flatters it. The logistic model alone beats Elo by ${thou(lrElo.mean_diff)} thousandths, a gap that holds up statistically. The as-deployed record's edge of ${thou(vElo.mean_diff)} thousandths could be luck. Blending the model into the market moved the market's score by ${thou(blend.mean_diff)} thousandths, which is nothing.</p></div></div>
+
+  <div class="cols">
+    <div class="sec"><h2>Do the percentages mean what they say?</h2>
+      <label class="ctl" for="calm">Model <select id="calm">${["lr", "as_deployed", "elo", "gbm", "market"].map(k => `<option value="${k}" ${k === state.cal ? "selected" : ""}>${MODEL[k]}</option>`).join("")}</select></label>
+      <div id="cal"></div><p class="note" id="calnote"></p></div>
+    <div class="sec"><h2>Season by season</h2><p class="note">Log loss each season; lower is better. ${w1} is still in progress.</p><div id="season"></div>
+      <div class="legend"><span><i style="background:var(--home)"></i>Logistic regression</span><span><i style="background:var(--away)"></i>Betting market</span><span><i style="background:var(--s3)"></i>Elo rating</span></div></div>
+  </div>
+
+  <div class="cols">
+    <div class="sec"><h2>Confidence labels, tested</h2><p class="note">Games split by how much the models disagree with one another. Low-confidence games really were harder to call.</p>
+      <div class="tbl"><table><thead><tr><th>Label</th><th class="r">Games</th><th class="r">Winners picked</th><th class="r">Log loss</th><th class="r">Market</th></tr></thead><tbody>
+      ${D.meta.confidence_tiers.tiers.map(t => `<tr><td>${confBars(t.tier)}${t.tier}</td><td class="r">${t.n.toLocaleString()}</td><td class="r">${pct(t.accuracy, 1)}</td><td class="r">${fx(t.log_loss)}</td><td class="r faint">${fx(t.market_log_loss)}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="sec"><h2>The early-week catch</h2>
+      <p class="dek" style="font-size:15px">These tests assume we know who actually started at quarterback. Early in the week we only know last week's starter. Rerunning the test that way made log loss worse by ${thou(wed.mean_diff)} thousandths, ${share(wed.mean_diff / -lrElo.mean_diff)} of the logistic model's edge over Elo. Treat Wednesday numbers as rougher than these scores.</p></div>
+  </div>
+
+  <div class="sec"><h2>Betting angles we tested</h2>
+    <p class="note">${D.trends.n_tests} popular ideas, each checked against what the market (or Elo) already expected and corrected for testing many ideas at once. Effects are in percentage points of win chance.</p>
+    <div class="cols" id="trends"></div>
+    <div class="sec"><h3 id="nohold-h"></h3><div class="nohold" id="nohold"></div></div></div>
+
+  <div class="sec"><h2>Results by season and week</h2>
+    <p class="note">Every finished game since ${Math.min(...D.model.games.map(g => g.s))}. "Replay" means the pick came from the season replay, made by a model trained only on earlier seasons. "Live" means the pick was published before kickoff. Ties are left out.</p>
+    <div class="controls">
+      <label class="ctl" for="rs">Season <select id="rs"></select></label>
+      <label class="ctl" for="rw">Week <select id="rw"></select></label>
+      <div class="seg" role="group" aria-label="Order results">${[["week", "By week"], ["conf", "Most confident first"], ["upset", "Biggest misses first"]].map(([k, n]) => `<button data-rsort="${k}" aria-pressed="${state.rsort === k}">${n}</button>`).join("")}</div>
+    </div>
+    <p id="rsum"></p>
+    <div id="rtable"></div></div>
+
+  <div class="sec"><h2>Live predictions on record</h2>
+    <p class="note">Every forecast is kept. A new revision is added when the inputs or the model change; old ones are never overwritten. "Reproducible" means it was re-created exactly from its saved inputs and saved model.</p>
+    <p id="live-sum"></p>
+    <details><summary>Show all saved predictions</summary><div id="live"></div></details></div>
+
+  <details><summary>More diagnostics</summary>
+    <div class="cols">
+      <div class="sec"><h3>Head-to-head differences</h3><p class="note">Log loss of the first model minus the second, with a 95% range. Left of zero means the first was better.</p><div id="h2hf"></div></div>
+      <div class="sec"><h3>What each input group is worth</h3><p class="note">Change in log loss when a group is removed or swapped. Right of zero means the model got worse without it.</p><div id="abl"></div></div>
+    </div></details>`;
+
+  const order = M.leaderboard.slice().sort((a, b) => a.log_loss - b.log_loss);
+  const lo = Math.floor(Math.min(...order.map(r => r.log_loss)) * 100) / 100 - .005;
+  $("#lb").innerHTML = dotRows(order.map(r => ({label: MODEL[r.model] + (r.model === "lr_inj" ? " (2015 on)" : ""), v: r.log_loss,
+    strong: r.model === "as_deployed" || r.model === "market",
+    color: r.model === "market" || r.model === "model_plus_market" ? "var(--ink-3)" : r.model === "as_deployed" ? "var(--ink)" : "var(--home)",
+    text: `${fx(r.log_loss)}  ${pct(r.accuracy, 1)}`,
+    tip: `${MODEL[r.model]}: log loss ${fx(r.log_loss, 4)}, Brier ${fx(r.brier, 4)}, winners picked ${pct(r.accuracy, 1)}, ${r.n.toLocaleString()} games`})),
+    {lo, hi: .695, fmt: v => v.toFixed(3), tickFmt: v => v.toFixed(3), ref: .693, refLabel: "coin flip", labelW: 250, w: 760, rowH: 28});
+
+  const drawCal = () => {
+    const t = M.calibration[state.cal], w = 420, h = 370, pad = 46, X = scale(0, 1, pad, w - 12), Y = scale(0, 1, h - pad + 4, 22);
+    let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:460px" role="img" aria-label="Calibration">`;
+    [0, .25, .5, .75, 1].forEach(v => { s += `<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="${Y(0)}" y2="${Y(1)}"/><line class="grid" x1="${X(0)}" x2="${X(1)}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${X(v)}" y="${h - 22}" text-anchor="middle">${v * 100}%</text><text x="${pad - 8}" y="${Y(v) + 4}" text-anchor="end">${v * 100}%</text>`; });
+    s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="var(--ink-3)" stroke-dasharray="4 4"/>`;
+    s += `<text x="${(X(0) + X(1)) / 2}" y="${h - 2}" text-anchor="middle">Predicted chance of a home win</text><text x="${X(0)}" y="10" class="lbl">How often the home team won</text>`;
+    const maxN = Math.max(...t.map(r => r.n));
+    t.forEach(r => { if (r.ci_lo != null) s += `<line x1="${X(r.mean_pred)}" x2="${X(r.mean_pred)}" y1="${Y(r.ci_lo)}" y2="${Y(r.ci_hi)}" stroke="var(--home)" stroke-width="1.5" opacity=".5"/>`; });
+    s += `<polyline fill="none" stroke="var(--home)" stroke-width="2" points="${t.map(r => `${X(r.mean_pred)},${Y(r.observed)}`).join(" ")}"/>`;
+    t.forEach(r => { s += `<circle cx="${X(r.mean_pred)}" cy="${Y(r.observed)}" r="${3 + 5 * Math.sqrt(r.n / maxN)}" fill="var(--home)" stroke="var(--paper)" stroke-width="2"/><circle cx="${X(r.mean_pred)}" cy="${Y(r.observed)}" r="12" fill="transparent" data-tip="Said ${pct(r.mean_pred, 1)}, happened ${pct(r.observed, 1)} (${r.n} games)"/>`; });
+    $("#cal").innerHTML = s + "</svg>";
+    const band = t.find(r => r.mean_pred > .7 && r.mean_pred < .8);
+    $("#calnote").textContent = band ? `On the dashed line is perfect. When ${MODEL[state.cal].toLowerCase()} said about ${pct(band.mean_pred)}, the home team won ${pct(band.observed)} of ${band.n} games. Bigger dots mean more games; vertical lines show the uncertainty.` : "";
+  };
+  $("#calm").onchange = e => { state.cal = e.target.value; save(); drawCal(); }; drawCal();
+
+  const ser = (m, col, name, short) => ({name, short, color: col, points: M.per_season.filter(r => r.model === m && r.season >= 2010).map(r => [r.season, r.log_loss, `${r.n} games, ${pct(r.accuracy, 1)} right`])});
+  $("#season").innerHTML = lineChart({series: [ser("lr", "var(--home)", "Logistic regression", "Logistic"), ser("market", "var(--away)", "Betting market", "Market"), ser("elo", "var(--s3)", "Elo rating", "Elo")], yFmt: v => v.toFixed(2), label: "Log loss by season", h: 260});
+
+  const groups = [["Holds up on unseen games", t => t.verdict === "Robust predictive signal"],
+    ["Real, but not a betting edge", t => t.verdict === "Statistically supported association"]];
+  const nohold = D.trends.tests.filter(t => !["Robust predictive signal", "Statistically supported association"].includes(t.verdict));
+  $("#nohold-h").innerHTML = `Didn't hold up <span class="faint">${nohold.length}</span>`;
+  $("#nohold").innerHTML = nohold.map(t => `<div class="finding"><span>${esc(t.hypothesis)}</span><span class="small">${sgn(t.ame_pp)} pts, ${t.n.toLocaleString()} games</span></div>`).join("");
+  $("#trends").innerHTML = groups.map(([title, f]) => { const items = D.trends.tests.filter(f);
+    return `<div class="verdict-group"><h3>${title} <span class="faint">${items.length}</span></h3>${items.map(t => `<div class="finding"><span>${esc(t.hypothesis)}</span>
+      <span class="small">${sgn(t.ame_pp)} pts${t.kind === "continuous" ? " per typical step" : ""}, ${t.n.toLocaleString()} games from ${t.seasons[0]} to ${t.seasons[1]}, against ${t.control.startsWith("elo") ? "Elo" : "the market"}</span></div>`).join("")}</div>`; }).join("");
+
+  drawResults();
+
+  const L = D.archive.live, latest = new Set(Object.values(L.reduce((m, x) => (m[x.game_id] = (m[x.game_id]?.revision ?? 0) > x.revision ? m[x.game_id] : x, m), {})));
+  const F = (D.archive.finals || []).filter(f => !f.tie), avg = k => F.reduce((a, f) => a + f[k], 0) / F.length;
+  const score = F.length ? ` Live record so far: the model picked ${F.filter(f => f.correct).length} of ${F.length} finished game${F.length === 1 ? "" : "s"} correctly (market ${F.filter(f => f.market_correct).length}), with log loss ${fx(avg("log_loss"))} against the market's ${fx(avg("market_log_loss"))}.${F.length < 50 ? " That's far too few games to judge either way." : ""}` : " No live prediction has been settled yet.";
+  $("#live-sum").innerHTML = `${L.length} predictions saved for ${new Set(L.map(x => x.game_id)).size} games; ${L.filter(x => x.reproducible === "reproduced").length} reproduce exactly.${score}`;
+  sortTable($("#live"), D.archive.live, [
+    {key: "week", label: "Week", r: 1}, {key: "game_id", label: "Game", fmt: (v, r) => `${r.away_team} at ${r.home_team}`},
+    {key: "revision", label: "Revision", r: 1}, {key: "prediction_ts", label: "Made", fmt: v => fmtStamp(v)},
+    {key: "p_home", label: "Home chance", r: 1, fmt: v => pct(v, 1)}, {key: "confidence", label: "Confidence"},
+    {key: "reproducible", label: "Reproducible", fmt: v => `<span class="status ${v === "reproduced" ? "ok" : v.startsWith("MISMATCH") ? "check" : "off"}" data-tip="${esc(v)}">${v === "reproduced" ? "Yes" : v.startsWith("MISMATCH") ? "Mismatch" : "No, inputs not saved"}</span>`},
+    {key: "result", label: "Result", fmt: v => v ? esc(v) : `<span class="faint">Not played</span>`}], {initial: "week", dir: 1});
+
+  const C = M.comparisons.filter(c => c.metric === "log_loss");
+  const short = s => s.replace("Logistic regression", "Logistic").replace("Stacked ensemble", "Ensemble").replace("Model blended into market", "Blend").replace("Gradient boosting", "Boosting").replace("Logistic plus injury reports", "Logistic + injuries").replace("Record and point differential", "Record").replace("Home field only", "Home field").replace("Betting market", "Market").replace("Elo rating", "Elo");
+  $("#h2hf").innerHTML = dotRows(C.map(c => ({label: `${short(MODEL[c.a])} vs ${short(MODEL[c.b])}`, v: c.mean_diff, lo: c.ci_lo, hi: c.ci_hi,
+    color: c.ci_hi < 0 ? "var(--good)" : c.ci_lo > 0 ? "var(--bad)" : "var(--ink-3)", text: sgn(c.mean_diff, 4)})),
+    {lo: Math.min(...C.map(c => c.ci_lo)) - .002, hi: Math.max(...C.map(c => c.ci_hi)) + .002, fmt: v => sgn(v, 3), tickFmt: v => sgn(v, 2), ref: 0, labelW: 210, w: 560, rowH: 26});
+  const ABL = {drop_elo: "Without Elo", drop_efficiency: "Without efficiency", drop_results: "Without results", drop_form: "Without recent form", drop_qb: "Without QB rating",
+    drop_st_turnovers: "Without special teams", weather_oracle: "Adding game weather", info_prev_starter: "Last week's QB instead", with_market: "Adding the betting line"};
+  $("#abl").innerHTML = dotRows(M.ablations.map(a => ({label: ABL[a.variant] || a.variant, v: a.mean_diff, lo: a.ci_lo, hi: a.ci_hi, color: a.ci_lo > 0 ? "var(--bad)" : a.ci_hi < 0 ? "var(--good)" : "var(--ink-3)", text: sgn(a.mean_diff, 4)})),
+    {lo: Math.min(...M.ablations.map(a => a.ci_lo)) - .002, hi: Math.max(...M.ablations.map(a => a.ci_hi)) + .002, fmt: v => sgn(v, 3), tickFmt: v => sgn(v, 2), ref: 0, labelW: 190, w: 560, rowH: 26});
+}
+
+/* ---------- Data ---------- */
+function pageData(el){
+  const H = D.health, t = H.totals, live = D.archive.live, xv = H.cross_validation;
+  const rep = live.filter(x => x.reproducible === "reproduced").length, pre = live.filter(x => x.reproducible.startsWith("not")).length;
+  const checks = (H.content_freshness || []).map(c => ({ok: c.ok, title: c.feed[0].toUpperCase() + c.feed.slice(1), detail: c.detail}));
+  checks.push({ok: true, title: "Starting quarterbacks", detail: `For finished games, the schedule's listed starter was replaced with the QB who took the first snap in the ${H.qb_listed_corrected} team-games where they differed.`});
+  checks.push({ok: !live.some(x => x.reproducible.startsWith("MISMATCH")), title: "Saved predictions", detail: `${rep} of ${live.length} were re-created exactly from saved inputs. ${pre} were made before inputs were saved and can't be re-created.`});
+  checks.push({ok: xv.sacks_exact_match === 1 && xv.interceptions_exact_match === 1, title: "Cross-check", detail: `This season's sacks and interceptions match nflverse's separate team totals in ${pct(Math.min(xv.sacks_exact_match, xv.interceptions_exact_match))} of ${xv.rows_compared} team-games.`});
+  const issues = checks.filter(c => !c.ok).length;
+  el.innerHTML = `
+  <div class="hero"><h1 class="statement">${issues ? `${issues} thing${issues === 1 ? "" : "s"} to check before trusting this week's numbers.` : "Every data check passed when this page was built."}</h1>
+    <p class="dek">Everything here comes from nflverse, a free public NFL data project: ${t.games.toLocaleString()} games from ${t.seasons[0]} to ${t.seasons[1]}, with play-by-play since ${t.pbp_seasons[0]}. No sample or made-up data is used anywhere.</p></div>
+  <div class="sec"><h2>Checks on the data itself</h2>
+    <div class="list">${checks.map(c => `<div style="grid-template-columns:auto 1fr;align-items:baseline"><span class="status ${c.ok ? "ok" : "check"}">${c.ok ? "OK" : "Check"}</span><span><b>${esc(c.title)}.</b> <span class="muted">${esc(c.detail)}</span></span></div>`).join("")}</div></div>
+  <div class="sec"><h2>Sources</h2><p class="note">"Downloaded" is when the file was fetched. That says nothing about how current its contents are; the checks above cover that.</p><div id="src"></div></div>
+  <div class="sec"><h2>Coverage by season</h2><p class="note">Share of games with each kind of data. Injury coverage is the share of injured players with recent snap counts; the 2012 snap-count file is empty, so injury data starts in 2013.</p><div id="cov"></div></div>
+  <details><summary>Every model input, defined</summary><div class="tbl"><table><thead><tr><th>Input</th><th>What it measures</th><th>Source</th><th>Updates</th></tr></thead><tbody>
+    ${D.feature_dictionary.map(f => `<tr><td>${esc(f.feature)}</td><td class="wide">${esc(f.definition)}</td><td class="muted small">${esc(f.source)}</td><td class="muted small">${esc(f.update)}</td></tr>`).join("")}</tbody></table></div></details>`;
+  sortTable($("#src"), H.sources, [
+    {key: "source", label: "Source", fmt: v => esc(v.replace("nflverse_", "nflverse ").replace(/_/g, " "))},
+    {key: "enabled", label: "Status", fmt: (v, r) => v ? `<span class="status ${r.stale ? "check" : "ok"}">${r.stale ? "Stale" : "Connected"}</span>` : `<span class="status off" data-tip="${esc(r.status)}">Not connected</span>`},
+    {key: "categories", label: "Provides", fmt: (v, r) => `<span class="small">${esc((v || []).join(", ").replace(/_/g, " ") || r.status.replace("disabled — ", ""))}</span>`, cls: "wide"},
+    {key: "files", label: "Files", r: 1}, {key: "last_success", label: "Downloaded", fmt: v => v ? fmtStamp(v) : `<span class="faint">Never</span>`}], {initial: "enabled"});
+  sortTable($("#cov"), H.coverage.filter(c => c.season >= 2006), [
+    {key: "season", label: "Season"}, {key: "games", label: "Games", r: 1}, {key: "pbp", label: "Play-by-play", r: 1, fmt: v => pct(v)},
+    {key: "market", label: "Betting line", r: 1, fmt: v => pct(v)}, {key: "starting_qb", label: "Starting QB", r: 1, fmt: v => pct(v)},
+    {key: "injuries", label: "Injury snaps", r: 1, fmt: v => v ? pct(v) : "–"}, {key: "weather_obs", label: "Game weather", r: 1, fmt: v => pct(v)}], {initial: "season"});
+}
+
+masthead();
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (PAGES.some(p => p[0] === h)) go(h); });
+const start = location.hash.slice(1);
+go(PAGES.some(p => p[0] === start) ? start : "week", {scroll: false});
+</script>

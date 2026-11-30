@@ -1,0 +1,60 @@
+{
+ "version": "lr-6c58871e-34b6e7c8",
+ "production_model": "lr",
+ "trained_at": "2026-10-22T00:04:20+00:00",
+ "train_seasons": [
+  2005,
+  2026
+ ],
+ "train_rows": 5776,
+ "train_through": "2026-10-20 00:15:00+00:00",
+ "lr_C": 0.003,
+ "features": [
+  "elo_diff",
+  "d_off_epa",
+  "d_def_epa",
+  "d_off_pass_epa",
+  "d_def_pass_epa",
+  "d_off_sr",
+  "d_def_sr",
+  "d_m_pass",
+  "d_m_rush",
+  "d_pt_diff",
+  "d_season_wpct",
+  "d_off_epa_form",
+  "d_def_epa_form",
+  "d_pt_diff_form",
+  "d_qb_rating",
+  "d_qb_vs_team",
+  "d_qb_change",
+  "d_st_epa",
+  "d_off_to_rate",
+  "d_def_to_rate",
+  "d_off_sack_rate",
+  "d_def_sack_rate",
+  "home",
+  "rest_diff",
+  "home_bye",
+  "away_bye",
+  "home_short",
+  "away_short",
+  "travel_k",
+  "tz_shift",
+  "div_game",
+  "dome",
+  "postseason"
+ ],
+ "gbm_params": {
+  "num_leaves": 8,
+  "n_estimators": 150,
+  "learning_rate": 0.03,
+  "min_child_samples": 80
+ },
+ "ensemble_weights": {
+  "elo": 0.193,
+  "lr": 0.657,
+  "gbm": 0.182
+ },
+ "backtest_run": "20261022T0002_d88194e1",
+ "selection_reason": "ensemble not significantly better than simpler lr (\u0394 CI includes 0)"
+}

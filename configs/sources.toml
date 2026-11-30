@@ -1,0 +1,105 @@
+# NFL Predictive Intelligence Lab — source registry / ingestion config.
+# Every source can be switched on/off. No secrets live here; credentials come from .env.
+
+[settings]
+first_pbp_season = 2003      # PBP before the first modelled season warms up priors
+first_model_season = 2006
+current_season = 2026
+user_agent = "nfl-predictive-intelligence-lab/0.1 (research project)"
+request_timeout_s = 60
+max_retries = 4
+backoff_base_s = 2.0
+
+[sources.nflverse_schedules]
+enabled = true
+url = "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv"
+kind = "single"
+categories = ["schedule", "results", "betting_lines", "venue", "weather_actual", "starting_qb", "coach", "rest"]
+seasons = "1999-current"
+update_frequency = "daily in season (nflverse automation)"
+license = "nflverse data: CC-BY 4.0 per nflverse-data repo; lines originate from third parties — research use, attribute nflverse"
+refresh_hours = 6
+
+[sources.nflverse_pbp]
+enabled = true
+url = "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_{season}.parquet"
+kind = "per_season"
+categories = ["play_by_play", "epa", "success_rate", "qb_performance"]
+seasons = "1999-current"
+update_frequency = "nightly in season"
+license = "CC-BY 4.0 (nflverse); EPA model from nflfastR"
+refresh_hours = 12
+
+[sources.nflverse_injuries]
+enabled = true
+url = "https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_{season}.csv"
+kind = "per_season"
+first_season = 2009
+categories = ["injury_report", "practice_status"]
+seasons = "2009-current"
+update_frequency = "daily in season"
+license = "CC-BY 4.0 (nflverse); derived from NFL official injury reports"
+refresh_hours = 3
+
+[sources.nflverse_snap_counts]
+enabled = true
+url = "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_{season}.parquet"
+kind = "per_season"
+first_season = 2012
+categories = ["snap_counts", "player_usage"]
+seasons = "2012-current"
+update_frequency = "weekly"
+license = "CC-BY 4.0 (nflverse); originally PFR"
+refresh_hours = 24
+
+[sources.nflverse_depth_charts]
+enabled = true
+url = "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_{season}.parquet"
+kind = "per_season"
+first_season = 2026
+categories = ["depth_chart", "backup_qb"]
+seasons = "2001-current"
+update_frequency = "daily in season"
+license = "CC-BY 4.0 (nflverse)"
+refresh_hours = 24
+
+[sources.nflverse_team_stats]
+enabled = true
+url = "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_{season}.csv"
+kind = "per_season"
+first_season = 2026
+categories = ["team_box_stats", "validation"]
+seasons = "1999-current"
+update_frequency = "nightly"
+license = "CC-BY 4.0 (nflverse)"
+refresh_hours = 24
+
+# ---- Sources documented but NOT reachable from the build sandbox (egress allowlist) ----
+[sources.espn_public_api]
+enabled = false
+url = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"
+reason_disabled = "403 from sandbox proxy; undocumented API, ESPN terms apply"
+
+[sources.open_meteo]
+enabled = false
+url = "https://api.open-meteo.com/v1/forecast"
+reason_disabled = "403 from sandbox proxy; free, no key — enable when run locally for kickoff forecasts"
+
+[sources.the_odds_api]
+enabled = false
+url = "https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds"
+reason_disabled = "Requires paid/free-tier API key (ODDS_API_KEY) and is blocked from sandbox"
+
+[sources.brightdata]
+enabled = false
+reason_disabled = "Plugin skills installed, but no BRIGHTDATA_API_KEY / bdata CLI and api.brightdata.com blocked from sandbox"
+
+[sources.nflverse_players]
+enabled = true
+url = "https://github.com/nflverse/nflverse-data/releases/download/players/players.parquet"
+kind = "single"
+categories = ["player_ids", "id_crosswalk"]
+seasons = "all"
+update_frequency = "daily"
+license = "CC-BY 4.0 (nflverse)"
+refresh_hours = 72

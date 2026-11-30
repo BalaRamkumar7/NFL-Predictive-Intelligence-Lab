@@ -1,0 +1,525 @@
+{
+ "generated_at": "2026-10-21T23:45:47+00:00",
+ "totals": {
+  "games": 7548,
+  "completed_games": 7369,
+  "seasons": [
+   1999,
+   2026
+  ],
+  "pbp_seasons": [
+   2003,
+   2026
+  ],
+  "franchises": 32,
+  "dropback_players": 761,
+  "injury_report_players": 6000,
+  "team_game_rows": 12650,
+  "raw_bytes": 463265371
+ },
+ "duplicates": {
+  "games": 0,
+  "team_game": 0
+ },
+ "schema_checks": "passed (clean step raises on missing columns, duplicate ids, inconsistent scores, out-of-range odds)",
+ "completed_games_missing_pbp": 0,
+ "missing_rates_2006plus": {
+  "elo_diff": 0.0,
+  "d_net_epa": 0.0,
+  "d_qb_rating": 0.0,
+  "rest_diff": 0.0,
+  "travel_miles": 0.0163,
+  "p_home_mkt": 0.0246,
+  "spread_line": 0.0,
+  "d_inj_off": 0.2931,
+  "temp": 0.3126,
+  "wind": 0.3126
+ },
+ "coverage": [
+  {
+   "season": 2003,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 0.0,
+   "weather_obs": 0.7790262172284644,
+   "injuries": 0.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2004,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 0.0,
+   "weather_obs": 0.7827715355805244,
+   "injuries": 0.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2005,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 0.0,
+   "weather_obs": 0.8014981273408239,
+   "injuries": 0.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2006,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 0.8239700374531835,
+   "weather_obs": 0.7490636704119851,
+   "injuries": 0.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2007,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 0.9962546816479401,
+   "weather_obs": 0.7528089887640449,
+   "injuries": 0.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2008,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 0.7265917602996255,
+   "weather_obs": 0.7490636704119851,
+   "injuries": 0.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2009,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 0.947565543071161,
+   "weather_obs": 0.700374531835206,
+   "injuries": 0.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2010,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.7191011235955056,
+   "injuries": 0.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2011,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.7153558052434457,
+   "injuries": 0.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2012,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.7153558052434457,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2013,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.7265917602996255,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2014,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.7490636704119851,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2015,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.7528089887640449,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2016,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.7415730337078652,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2017,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 0.9962546816479401,
+   "weather_obs": 0.7490636704119851,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2018,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.7378277153558053,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2019,
+   "games": 267,
+   "completed": 267,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.7340823970037453,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2020,
+   "games": 269,
+   "completed": 269,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.654275092936803,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2021,
+   "games": 285,
+   "completed": 285,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.6701754385964912,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2022,
+   "games": 284,
+   "completed": 284,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.3767605633802817,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2023,
+   "games": 285,
+   "completed": 285,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.5543859649122806,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2024,
+   "games": 285,
+   "completed": 285,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.6385964912280702,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2025,
+   "games": 285,
+   "completed": 285,
+   "pbp": 1.0,
+   "market": 1.0,
+   "weather_obs": 0.6666666666666666,
+   "injuries": 1.0,
+   "starting_qb": 1.0
+  },
+  {
+   "season": 2026,
+   "games": 272,
+   "completed": 93,
+   "pbp": 1.0,
+   "market": 0.44485294117647056,
+   "weather_obs": 0.16544117647058823,
+   "injuries": 1.0,
+   "starting_qb": 0.44485294117647056
+  }
+ ],
+ "sources": [
+  {
+   "source": "nflverse_schedules",
+   "enabled": true,
+   "url": "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv",
+   "categories": [
+    "schedule",
+    "results",
+    "betting_lines",
+    "venue",
+    "weather_actual",
+    "starting_qb",
+    "coach",
+    "rest"
+   ],
+   "seasons": "1999-current",
+   "update_frequency": "daily in season (nflverse automation)",
+   "license": "nflverse data: CC-BY 4.0 per nflverse-data repo; lines originate from third parties \u2014 research use, attribute nflverse",
+   "files": 1,
+   "bytes": 2186336,
+   "last_success": "2026-10-21T23:18:18+00:00",
+   "age_hours": 0.5,
+   "stale": false,
+   "failed_attempts": 0,
+   "status": "ok",
+   "cost": "free"
+  },
+  {
+   "source": "nflverse_pbp",
+   "enabled": true,
+   "url": "https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_{season}.parquet",
+   "categories": [
+    "play_by_play",
+    "epa",
+    "success_rate",
+    "qb_performance"
+   ],
+   "seasons": "1999-current",
+   "update_frequency": "nightly in season",
+   "license": "CC-BY 4.0 (nflverse); EPA model from nflfastR",
+   "files": 24,
+   "bytes": 439488500,
+   "last_success": "2026-10-21T23:18:50+00:00",
+   "age_hours": 0.4,
+   "stale": false,
+   "failed_attempts": 0,
+   "status": "ok",
+   "cost": "free"
+  },
+  {
+   "source": "nflverse_injuries",
+   "enabled": true,
+   "url": "https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_{season}.csv",
+   "categories": [
+    "injury_report",
+    "practice_status"
+   ],
+   "seasons": "2009-current",
+   "update_frequency": "daily in season",
+   "license": "CC-BY 4.0 (nflverse); derived from NFL official injury reports",
+   "files": 18,
+   "bytes": 12080080,
+   "last_success": "2026-10-21T23:18:55+00:00",
+   "age_hours": 0.4,
+   "stale": false,
+   "failed_attempts": 0,
+   "status": "ok",
+   "cost": "free"
+  },
+  {
+   "source": "nflverse_snap_counts",
+   "enabled": true,
+   "url": "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_{season}.parquet",
+   "categories": [
+    "snap_counts",
+    "player_usage"
+   ],
+   "seasons": "2012-current",
+   "update_frequency": "weekly",
+   "license": "CC-BY 4.0 (nflverse); originally PFR",
+   "files": 15,
+   "bytes": 3024903,
+   "last_success": "2026-10-21T23:19:00+00:00",
+   "age_hours": 0.4,
+   "stale": false,
+   "failed_attempts": 0,
+   "status": "ok",
+   "cost": "free"
+  },
+  {
+   "source": "nflverse_depth_charts",
+   "enabled": true,
+   "url": "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_{season}.parquet",
+   "categories": [
+    "depth_chart",
+    "backup_qb"
+   ],
+   "seasons": "2001-current",
+   "update_frequency": "daily in season",
+   "license": "CC-BY 4.0 (nflverse)",
+   "files": 1,
+   "bytes": 3014458,
+   "last_success": "2026-10-21T23:19:00+00:00",
+   "age_hours": 0.4,
+   "stale": false,
+   "failed_attempts": 0,
+   "status": "ok",
+   "cost": "free"
+  },
+  {
+   "source": "nflverse_team_stats",
+   "enabled": true,
+   "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_{season}.csv",
+   "categories": [
+    "team_box_stats",
+    "validation"
+   ],
+   "seasons": "1999-current",
+   "update_frequency": "nightly",
+   "license": "CC-BY 4.0 (nflverse)",
+   "files": 1,
+   "bytes": 76492,
+   "last_success": "2026-10-21T23:19:01+00:00",
+   "age_hours": 0.4,
+   "stale": false,
+   "failed_attempts": 0,
+   "status": "ok",
+   "cost": "free"
+  },
+  {
+   "source": "espn_public_api",
+   "enabled": false,
+   "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard",
+   "categories": [],
+   "seasons": "",
+   "update_frequency": "",
+   "license": "",
+   "files": 0,
+   "bytes": 0,
+   "last_success": null,
+   "age_hours": null,
+   "stale": false,
+   "failed_attempts": 0,
+   "status": "disabled \u2014 403 from sandbox proxy; undocumented API, ESPN terms apply",
+   "cost": "n/a"
+  },
+  {
+   "source": "open_meteo",
+   "enabled": false,
+   "url": "https://api.open-meteo.com/v1/forecast",
+   "categories": [],
+   "seasons": "",
+   "update_frequency": "",
+   "license": "",
+   "files": 0,
+   "bytes": 0,
+   "last_success": null,
+   "age_hours": null,
+   "stale": false,
+   "failed_attempts": 0,
+   "status": "disabled \u2014 403 from sandbox proxy; free, no key \u2014 enable when run locally for kickoff forecasts",
+   "cost": "n/a"
+  },
+  {
+   "source": "the_odds_api",
+   "enabled": false,
+   "url": "https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds",
+   "categories": [],
+   "seasons": "",
+   "update_frequency": "",
+   "license": "",
+   "files": 0,
+   "bytes": 0,
+   "last_success": null,
+   "age_hours": null,
+   "stale": false,
+   "failed_attempts": 0,
+   "status": "disabled \u2014 Requires paid/free-tier API key (ODDS_API_KEY) and is blocked from sandbox",
+   "cost": "n/a"
+  },
+  {
+   "source": "brightdata",
+   "enabled": false,
+   "url": "",
+   "categories": [],
+   "seasons": "",
+   "update_frequency": "",
+   "license": "",
+   "files": 0,
+   "bytes": 0,
+   "last_success": null,
+   "age_hours": null,
+   "stale": false,
+   "failed_attempts": 0,
+   "status": "disabled \u2014 Plugin skills installed, but no BRIGHTDATA_API_KEY / bdata CLI and api.brightdata.com blocked from sandbox",
+   "cost": "n/a"
+  },
+  {
+   "source": "nflverse_players",
+   "enabled": true,
+   "url": "https://github.com/nflverse/nflverse-data/releases/download/players/players.parquet",
+   "categories": [
+    "player_ids",
+    "id_crosswalk"
+   ],
+   "seasons": "all",
+   "update_frequency": "daily",
+   "license": "CC-BY 4.0 (nflverse)",
+   "files": 1,
+   "bytes": 3394602,
+   "last_success": "2026-10-21T23:19:22+00:00",
+   "age_hours": 0.4,
+   "stale": false,
+   "failed_attempts": 0,
+   "status": "ok",
+   "cost": "free"
+  }
+ ],
+ "ingest_attempts": 61,
+ "ingest_failures": 0,
+ "cross_validation": {
+  "rows_compared": 186,
+  "sacks_exact_match": 1.0,
+  "interceptions_exact_match": 1.0,
+  "epa_correlation": 0.964799110436402,
+  "note": "EPA differs slightly by design (box EPA attributes scrambles/penalty plays differently)."
+ },
+ "data_kinds": {
+  "real_connected": [
+   "nflverse_schedules",
+   "nflverse_pbp",
+   "nflverse_injuries",
+   "nflverse_snap_counts",
+   "nflverse_depth_charts",
+   "nflverse_team_stats",
+   "nflverse_players"
+  ],
+  "unavailable": [
+   "espn_public_api",
+   "open_meteo",
+   "the_odds_api",
+   "brightdata"
+  ],
+  "sample_or_synthetic": []
+ }
+}

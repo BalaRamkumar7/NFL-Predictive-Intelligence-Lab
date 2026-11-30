@@ -1,0 +1,9 @@
+.env
+data/raw/
+data/clean/
+data/features/
+data/lab.duckdb*
+logs/
+__pycache__/
+.pytest_cache/
+# keep: data/archive (prediction history), reports/, models/registry/

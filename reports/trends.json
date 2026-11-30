@@ -1,0 +1,1121 @@
+{
+ "tests": [
+  {
+   "id": "qb_vs_elo",
+   "hypothesis": "Starting-QB rating predicts results beyond Elo team strength",
+   "control": "elo (no HFA)",
+   "kind": "continuous",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.2064064585757748,
+   "se": 0.032038349416456974,
+   "ci": [
+    0.1474775709694325,
+    0.2728631361453979
+   ],
+   "p": 1.1753605373346806e-10,
+   "ame_pp": 4.427254598263356,
+   "halves": {
+    "2006\u20132015": {
+     "b": 0.14416524197781977,
+     "se": 0.0436881523436928,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": 0.2764849970623997,
+     "se": 0.04707914798885757,
+     "n": 2927
+    }
+   },
+   "oos_dll": -0.004800212113956981,
+   "raw": null,
+   "note": "",
+   "q": 2.3507210746693613e-09,
+   "verdict": "Robust predictive signal"
+  },
+  {
+   "id": "rest_vs_elo",
+   "hypothesis": "Rest-day advantage predicts results beyond Elo",
+   "control": "elo (no HFA)",
+   "kind": "continuous",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.0885453005019403,
+   "se": 0.029296005009679674,
+   "ci": [
+    0.027660770086475286,
+    0.15100166335094964
+   ],
+   "p": 0.002507490908228119,
+   "ame_pp": 1.915931250090374,
+   "halves": {
+    "2006\u20132015": {
+     "b": 0.09177096455142504,
+     "se": 0.04210949647367232,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": 0.0867587100949907,
+     "se": 0.040800640736665415,
+     "n": 2927
+    }
+   },
+   "oos_dll": -0.0007249838321274904,
+   "raw": null,
+   "note": "",
+   "q": 0.025074909082281188,
+   "verdict": "Robust predictive signal"
+  },
+  {
+   "id": "hfa_decline",
+   "hypothesis": "Home-field edge (beyond team strength) is smaller since 2020",
+   "control": "elo (no HFA)",
+   "kind": "binary",
+   "n": 5365,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": -0.1720034145142261,
+   "se": 0.06177713782341781,
+   "ci": [
+    -0.27674455731053776,
+    -0.048321801859425945
+   ],
+   "p": 0.005365054250747454,
+   "ame_pp": -3.740857490199967,
+   "halves": {
+    "2016\u20132026": {
+     "b": -0.15727319218748245,
+     "se": 0.08321969294623582,
+     "n": 2862
+    }
+   },
+   "oos_dll": null,
+   "raw": {
+    "rate_x1": 0.5373626373626373,
+    "n_x1": 1820,
+    "rate_x0": 0.5706629055007052,
+    "n_x0": 3545,
+    "expected_x1": 0.5058381050012538
+   },
+   "note": "Coefficient < 0 means the home edge shrank.",
+   "q": 0.03576702833831636,
+   "verdict": "Statistically supported association"
+  },
+  {
+   "id": "away_off_bye",
+   "hypothesis": "Road teams coming off a bye outperform the market",
+   "control": "market",
+   "kind": "binary",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.19294536475373786,
+   "se": 0.11771048107978148,
+   "ci": [
+    -0.017445535684161684,
+    0.43866584864561237
+   ],
+   "p": 0.10118161774005355,
+   "ame_pp": 4.128525568132391,
+   "halves": {
+    "2006\u20132015": {
+     "b": 0.2785602101597216,
+     "se": 0.16836326447492728,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": 0.1105713130767335,
+     "se": 0.1642589929905056,
+     "n": 2927
+    }
+   },
+   "oos_dll": 9.431753743627258e-05,
+   "raw": {
+    "rate_x1": 0.5028089887640449,
+    "n_x1": 356,
+    "rate_x0": 0.4388475107800862,
+    "n_x0": 5102,
+    "expected_x1": 0.4543805321476089
+   },
+   "note": "",
+   "q": 0.5059080887002677,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "injury_load",
+   "hypothesis": "Snap-weighted injury-report losses predict results beyond the market (2013+)",
+   "control": "market",
+   "kind": "continuous",
+   "n": 3709,
+   "seasons": [
+    2013,
+    2026
+   ],
+   "b": 0.05341484241934073,
+   "se": 0.0360755804492833,
+   "ci": [
+    -0.014979668995507968,
+    0.11580436054073973
+   ],
+   "p": 0.13870330648755075,
+   "ame_pp": 1.1427772832424739,
+   "halves": {
+    "2006\u20132015": {
+     "b": 0.06766274934244094,
+     "se": 0.0875720810191194,
+     "n": 797
+    },
+    "2016\u20132026": {
+     "b": 0.05038962295627943,
+     "se": 0.03957667433060857,
+     "n": 2912
+    }
+   },
+   "oos_dll": -0.0002552218513395266,
+   "raw": null,
+   "note": "",
+   "q": 0.554813225950203,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "west_east_early",
+   "hypothesis": "West-coast teams playing a 1 p.m. ET game in the East underperform the market",
+   "control": "market",
+   "kind": "binary",
+   "n": 5365,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.12171872596446467,
+   "se": 0.13908430425034127,
+   "ci": [
+    -0.14499816360602658,
+    0.3958295576643998
+   ],
+   "p": 0.38149582633293705,
+   "ame_pp": 2.5976208549301063,
+   "halves": {
+    "2006\u20132015": {
+     "b": -0.15987216277577646,
+     "se": 0.22258579155275637,
+     "n": 2503
+    },
+    "2016\u20132026": {
+     "b": 0.31602667214212365,
+     "se": 0.18266689763146962,
+     "n": 2862
+    }
+   },
+   "oos_dll": 0.0006689751260181565,
+   "raw": {
+    "rate_x1": 0.47843137254901963,
+    "n_x1": 255,
+    "rate_x0": 0.43874755381604696,
+    "n_x0": 5110,
+    "expected_x1": 0.4453489859440428
+   },
+   "note": "",
+   "q": 0.6473633000935527,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "heavy_favourite",
+   "hypothesis": "Heavy favourites (\u226580% implied) win more often than priced (favourite\u2013longshot bias)",
+   "control": "market",
+   "kind": "binary",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.11951811901191436,
+   "se": 0.11942376000745437,
+   "ci": [
+    -0.09493812990916395,
+    0.4102166951977957
+   ],
+   "p": 0.316928287496936,
+   "ame_pp": 2.504772426160853,
+   "halves": {
+    "2006\u20132015": {
+     "b": 0.13580643341875914,
+     "se": 0.16009110518439776,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": 0.11720531933677591,
+     "se": 0.17994546727066316,
+     "n": 2927
+    }
+   },
+   "oos_dll": -1.4174728192761776e-05,
+   "raw": {
+    "rate_x1": 0.8589743589743589,
+    "n_x1": 624,
+    "rate_x0": 0.6386015721969384,
+    "n_x0": 4834,
+    "expected_x1": 0.8474053466699366
+   },
+   "note": "",
+   "q": 0.6473633000935527,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "qb_change",
+   "hypothesis": "A team starting a different QB than last game underperforms the market",
+   "control": "market",
+   "kind": "continuous",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.025861140119375656,
+   "se": 0.029984281151826542,
+   "ci": [
+    -0.02866247997682545,
+    0.08447211522343652
+   ],
+   "p": 0.38841798005613165,
+   "ame_pp": 0.549323286345702,
+   "halves": {
+    "2006\u20132015": {
+     "b": 0.027132045670141762,
+     "se": 0.045603530829140156,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": 0.025025665263036786,
+     "se": 0.03979640497841162,
+     "n": 2927
+    }
+   },
+   "oos_dll": -6.560595863769336e-05,
+   "raw": null,
+   "note": "",
+   "q": 0.6473633000935527,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "primetime_home",
+   "hypothesis": "Home teams in prime time (8 p.m.+ ET) beat the market",
+   "control": "market",
+   "kind": "binary",
+   "n": 5365,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.08418524234411781,
+   "se": 0.07550746956302541,
+   "ci": [
+    -0.07138307911193548,
+    0.22480755891578919
+   ],
+   "p": 0.26488212638682673,
+   "ame_pp": 1.7835521426845011,
+   "halves": {
+    "2006\u20132015": {
+     "b": -0.002876601437341358,
+     "se": 0.11431479813883307,
+     "n": 2503
+    },
+    "2016\u20132026": {
+     "b": 0.15090842222611922,
+     "se": 0.10067434118912715,
+     "n": 2862
+    }
+   },
+   "oos_dll": 1.5320860268897007e-05,
+   "raw": {
+    "rate_x1": 0.5721295387634936,
+    "n_x1": 1019,
+    "rate_x0": 0.5563736769443166,
+    "n_x0": 4346,
+    "expected_x1": 0.5661594053344197
+   },
+   "note": "",
+   "q": 0.6473633000935527,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "dome_team_cold",
+   "hypothesis": "Dome teams visiting an outdoor game below 35\u00b0F underperform the market (actual temp \u2014 not pregame-legal)",
+   "control": "market",
+   "kind": "binary",
+   "n": 5365,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": -0.22535919579895025,
+   "se": 0.23708409357997262,
+   "ci": [
+    -0.6788037558153427,
+    0.24494146582718185
+   ],
+   "p": 0.3418351941516523,
+   "ame_pp": -4.725360275088916,
+   "halves": {
+    "2006\u20132015": {
+     "b": -0.28329538404176374,
+     "se": 0.3601477863586635,
+     "n": 2503
+    },
+    "2016\u20132026": {
+     "b": -0.18000117343154992,
+     "se": 0.31584581931935407,
+     "n": 2862
+    }
+   },
+   "oos_dll": -3.914414072980765e-05,
+   "raw": {
+    "rate_x1": 0.36666666666666664,
+    "n_x1": 90,
+    "rate_x0": 0.4418957345971564,
+    "n_x0": 5275,
+    "expected_x1": 0.40378380398603486
+   },
+   "note": "Uses observed game-time temperature; a forecast-based version is needed before it could become a feature.",
+   "q": 0.6473633000935527,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "form_vs_elo",
+   "hypothesis": "Short-term form adds to Elo",
+   "control": "elo (no HFA)",
+   "kind": "continuous",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.03517938585465033,
+   "se": 0.030683544646283503,
+   "ci": [
+    -0.0274655653681231,
+    0.09780493443606574
+   ],
+   "p": 0.25157886740021235,
+   "ame_pp": 0.7632801874487937,
+   "halves": {
+    "2006\u20132015": {
+     "b": 0.02464303416610041,
+     "se": 0.04347335717383725,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": 0.04820210319529741,
+     "se": 0.04335025456298735,
+     "n": 2927
+    }
+   },
+   "oos_dll": -0.0001366395688265909,
+   "raw": null,
+   "note": "",
+   "q": 0.6473633000935527,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "long_travel",
+   "hypothesis": "Road teams travelling > 2,000 miles underperform the market",
+   "control": "market",
+   "kind": "binary",
+   "n": 5365,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.08603549528888123,
+   "se": 0.09802728438295147,
+   "ci": [
+    -0.11684615440424588,
+    0.2815265099439745
+   ],
+   "p": 0.3801234463041198,
+   "ame_pp": 1.8331775262958188,
+   "halves": {
+    "2006\u20132015": {
+     "b": -0.238473669510696,
+     "se": 0.15215646601490293,
+     "n": 2503
+    },
+    "2016\u20132026": {
+     "b": 0.32741554583846944,
+     "se": 0.12979040550523177,
+     "n": 2862
+    }
+   },
+   "oos_dll": 0.0021970510157901524,
+   "raw": {
+    "rate_x1": 0.45955882352941174,
+    "n_x1": 544,
+    "rate_x0": 0.4384982368803153,
+    "n_x0": 4821,
+    "expected_x1": 0.4346733078736958
+   },
+   "note": "",
+   "q": 0.6473633000935527,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "epa_vs_elo",
+   "hypothesis": "Net EPA/play edge predicts results beyond Elo",
+   "control": "elo (no HFA)",
+   "kind": "continuous",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.021575857147679678,
+   "se": 0.0322010528116838,
+   "ci": [
+    -0.03958954430070171,
+    0.08938651380000223
+   ],
+   "p": 0.5028349893513099,
+   "ame_pp": 0.46845456810121183,
+   "halves": {
+    "2006\u20132015": {
+     "b": 0.020693405313596636,
+     "se": 0.045126811368656296,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": 0.025669084182362786,
+     "se": 0.04605645409726918,
+     "n": 2927
+    }
+   },
+   "oos_dll": -2.806666134813618e-05,
+   "raw": null,
+   "note": "",
+   "q": 0.7735922913097075,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "home_off_bye",
+   "hypothesis": "Home teams coming off a bye outperform the market",
+   "control": "market",
+   "kind": "binary",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.02586568028674812,
+   "se": 0.11261955266035852,
+   "ci": [
+    -0.2026415349778622,
+    0.25157076800869016
+   ],
+   "p": 0.8183458095550727,
+   "ame_pp": 0.5495435000626384,
+   "halves": {
+    "2006\u20132015": {
+     "b": -0.04055132777322623,
+     "se": 0.1616870553119774,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": 0.0885186971817393,
+     "se": 0.15688263390111268,
+     "n": 2927
+    }
+   },
+   "oos_dll": 6.082331919032846e-05,
+   "raw": {
+    "rate_x1": 0.6024390243902439,
+    "n_x1": 410,
+    "rate_x0": 0.5532884310618067,
+    "n_x0": 5048,
+    "expected_x1": 0.6064642120439862
+   },
+   "note": "",
+   "q": 0.8764219586931212,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "away_short_week",
+   "hypothesis": "Road teams on a short week (\u22645 days) underperform the market",
+   "control": "market",
+   "kind": "binary",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": -0.049453986877995085,
+   "se": 0.1304222570809309,
+   "ci": [
+    -0.31662140995357796,
+    0.20130533793195843
+   ],
+   "p": 0.7045514954589618,
+   "ame_pp": -1.049547542952829,
+   "halves": {
+    "2006\u20132015": {
+     "b": -0.043213686436793596,
+     "se": 0.21050066331002917,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": -0.0514016997112144,
+     "se": 0.16634010998671483,
+     "n": 2927
+    }
+   },
+   "oos_dll": -1.8259772454065626e-05,
+   "raw": {
+    "rate_x1": 0.44256756756756754,
+    "n_x1": 296,
+    "rate_x0": 0.4430453312669508,
+    "n_x0": 5162,
+    "expected_x1": 0.4432825862800891
+   },
+   "note": "",
+   "q": 0.8764219586931212,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "div_favourite",
+   "hypothesis": "Favourites underperform the market in divisional games",
+   "control": "market",
+   "kind": "binary",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": -0.015530640025043788,
+   "se": 0.06147000681909641,
+   "ci": [
+    -0.12320784892756331,
+    0.09934978425007389
+   ],
+   "p": 0.8005356361183966,
+   "ame_pp": -0.3309014708495843,
+   "halves": {
+    "2006\u20132015": {
+     "b": -0.018821858642118217,
+     "se": 0.09001911077320167,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": -0.0116529819753623,
+     "se": 0.08415158448740474,
+     "n": 2927
+    }
+   },
+   "oos_dll": -3.997687207601963e-06,
+   "raw": {
+    "rate_x1": 0.6666666666666666,
+    "n_x1": 1926,
+    "rate_x0": 0.6622310305775765,
+    "n_x0": 3532,
+    "expected_x1": 0.6726479469152779
+   },
+   "note": "",
+   "q": 0.8764219586931212,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "turnover_luck",
+   "hypothesis": "Teams with a better recent turnover margin underperform the market (turnovers regress)",
+   "control": "market",
+   "kind": "continuous",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.004703207783870503,
+   "se": 0.030244427386186178,
+   "ci": [
+    -0.05282197478123652,
+    0.06508203473797625
+   ],
+   "p": 0.8764219586931211,
+   "ame_pp": 0.10000573031019198,
+   "halves": {
+    "2006\u20132015": {
+     "b": -0.012981810355509103,
+     "se": 0.04281794816702215,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": 0.02184994761177805,
+     "se": 0.04270271506139031,
+     "n": 2927
+    }
+   },
+   "oos_dll": 7.098509757863525e-05,
+   "raw": null,
+   "note": "",
+   "q": 0.8764219586931212,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "hot_form",
+   "hypothesis": "Teams in better short-term form (point diff) beat the market",
+   "control": "market",
+   "kind": "continuous",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": -0.007587771836559771,
+   "se": 0.030966951453253556,
+   "ci": [
+    -0.0691541800947845,
+    0.05332183483232105
+   ],
+   "p": 0.806434709803155,
+   "ame_pp": -0.16143930420018818,
+   "halves": {
+    "2006\u20132015": {
+     "b": -0.022661960632605928,
+     "se": 0.043794986310200165,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": 0.006980081340829767,
+     "se": 0.043813238056427645,
+     "n": 2927
+    }
+   },
+   "oos_dll": 7.778884867315483e-05,
+   "raw": null,
+   "note": "",
+   "q": 0.8764219586931212,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "epa_vs_market",
+   "hypothesis": "Opponent-unadjusted net EPA edge adds information beyond the market",
+   "control": "market",
+   "kind": "continuous",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.006285191759254911,
+   "se": 0.03236632468964417,
+   "ci": [
+    -0.052344976713326836,
+    0.07516615605680316
+   ],
+   "p": 0.8460277133999765,
+   "ame_pp": 0.13363144361266396,
+   "halves": {
+    "2006\u20132015": {
+     "b": -0.007685138097510083,
+     "se": 0.0453109652461088,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": 0.020214626189043357,
+     "se": 0.04624259200037291,
+     "n": 2927
+    }
+   },
+   "oos_dll": 3.109064101136649e-05,
+   "raw": null,
+   "note": "",
+   "q": 0.8764219586931212,
+   "verdict": "Descriptive / not supported"
+  },
+  {
+   "id": "elo_vs_market",
+   "hypothesis": "When Elo disagrees with the market, Elo's lean carries information",
+   "control": "market",
+   "kind": "continuous",
+   "n": 5458,
+   "seasons": [
+    2006,
+    2026
+   ],
+   "b": 0.010050580994968137,
+   "se": 0.0298153656529566,
+   "ci": [
+    -0.04409144817771467,
+    0.06633815022691857
+   ],
+   "p": 0.736046037142126,
+   "ame_pp": 0.21366227937712018,
+   "halves": {
+    "2006\u20132015": {
+     "b": 0.047886209883948025,
+     "se": 0.04640056855279448,
+     "n": 2531
+    },
+    "2016\u20132026": {
+     "b": -0.01868783991247935,
+     "se": 0.03962862044282643,
+     "n": 2927
+    }
+   },
+   "oos_dll": 0.00042497627392112935,
+   "raw": null,
+   "note": "",
+   "q": 0.8764219586931212,
+   "verdict": "Descriptive / not supported"
+  }
+ ],
+ "descriptive": {
+  "by_season": [
+   {
+    "season": 2003,
+    "home_win": 0.6157,
+    "margin": 3.6314,
+    "n": 255,
+    "ppg": 41.6863,
+    "fav_win_rate": NaN
+   },
+   {
+    "season": 2004,
+    "home_win": 0.5664,
+    "margin": 2.5078,
+    "n": 256,
+    "ppg": 42.9688,
+    "fav_win_rate": NaN
+   },
+   {
+    "season": 2005,
+    "home_win": 0.5882,
+    "margin": 3.5961,
+    "n": 255,
+    "ppg": 41.2196,
+    "fav_win_rate": NaN
+   },
+   {
+    "season": 2006,
+    "home_win": 0.5312,
+    "margin": 0.8477,
+    "n": 256,
+    "ppg": 41.3164,
+    "fav_win_rate": 0.5837
+   },
+   {
+    "season": 2007,
+    "home_win": 0.5765,
+    "margin": 2.8902,
+    "n": 255,
+    "ppg": 43.4549,
+    "fav_win_rate": 0.6863
+   },
+   {
+    "season": 2008,
+    "home_win": 0.5728,
+    "margin": 2.6102,
+    "n": 254,
+    "ppg": 44.0591,
+    "fav_win_rate": 0.6568
+   },
+   {
+    "season": 2009,
+    "home_win": 0.5725,
+    "margin": 2.3255,
+    "n": 255,
+    "ppg": 42.9373,
+    "fav_win_rate": 0.7066
+   },
+   {
+    "season": 2010,
+    "home_win": 0.5591,
+    "margin": 1.9488,
+    "n": 254,
+    "ppg": 44.1693,
+    "fav_win_rate": 0.6602
+   },
+   {
+    "season": 2011,
+    "home_win": 0.5686,
+    "margin": 3.302,
+    "n": 255,
+    "ppg": 44.3686,
+    "fav_win_rate": 0.6758
+   },
+   {
+    "season": 2012,
+    "home_win": 0.5745,
+    "margin": 2.5922,
+    "n": 255,
+    "ppg": 45.4863,
+    "fav_win_rate": 0.6426
+   },
+   {
+    "season": 2013,
+    "home_win": 0.6028,
+    "margin": 3.253,
+    "n": 253,
+    "ppg": 46.668,
+    "fav_win_rate": 0.7168
+   },
+   {
+    "season": 2014,
+    "home_win": 0.5734,
+    "margin": 2.5437,
+    "n": 252,
+    "ppg": 45.1627,
+    "fav_win_rate": 0.6621
+   },
+   {
+    "season": 2015,
+    "home_win": 0.5375,
+    "margin": 1.4822,
+    "n": 253,
+    "ppg": 45.5296,
+    "fav_win_rate": 0.6211
+   },
+   {
+    "season": 2016,
+    "home_win": 0.5774,
+    "margin": 2.5952,
+    "n": 252,
+    "ppg": 45.5397,
+    "fav_win_rate": 0.6445
+   },
+   {
+    "season": 2017,
+    "home_win": 0.5697,
+    "margin": 2.502,
+    "n": 251,
+    "ppg": 43.5299,
+    "fav_win_rate": 0.7137
+   },
+   {
+    "season": 2018,
+    "home_win": 0.6047,
+    "margin": 2.3439,
+    "n": 253,
+    "ppg": 46.8024,
+    "fav_win_rate": 0.6602
+   },
+   {
+    "season": 2019,
+    "home_win": 0.5199,
+    "margin": -0.0478,
+    "n": 251,
+    "ppg": 45.6892,
+    "fav_win_rate": 0.6426
+   },
+   {
+    "season": 2020,
+    "home_win": 0.504,
+    "margin": 0.1383,
+    "n": 253,
+    "ppg": 49.5929,
+    "fav_win_rate": 0.6777
+   },
+   {
+    "season": 2021,
+    "home_win": 0.5112,
+    "margin": 1.5651,
+    "n": 269,
+    "ppg": 45.9888,
+    "fav_win_rate": 0.6232
+   },
+   {
+    "season": 2022,
+    "home_win": 0.566,
+    "margin": 2.1245,
+    "n": 265,
+    "ppg": 43.7019,
+    "fav_win_rate": 0.6531
+   },
+   {
+    "season": 2023,
+    "home_win": 0.5581,
+    "margin": 2.7116,
+    "n": 267,
+    "ppg": 43.7303,
+    "fav_win_rate": 0.6765
+   },
+   {
+    "season": 2024,
+    "home_win": 0.5243,
+    "margin": 1.7191,
+    "n": 267,
+    "ppg": 45.7865,
+    "fav_win_rate": 0.7169
+   },
+   {
+    "season": 2025,
+    "home_win": 0.5377,
+    "margin": 2.1849,
+    "n": 265,
+    "ppg": 46.1774,
+    "fav_win_rate": 0.6526
+   },
+   {
+    "season": 2026,
+    "home_win": 0.5237,
+    "margin": 0.6864,
+    "n": 169,
+    "ppg": 46.1775,
+    "fav_win_rate": 0.6826
+   }
+  ],
+  "wind_totals": [
+   {
+    "wind_bin": "0\u20135",
+    "n": 1326.0,
+    "total_minus_line": 1.36,
+    "se": 0.377
+   },
+   {
+    "wind_bin": "6\u201310",
+    "n": 1756.0,
+    "total_minus_line": 0.513,
+    "se": 0.31
+   },
+   {
+    "wind_bin": "11\u201315",
+    "n": 786.0,
+    "total_minus_line": -0.49,
+    "se": 0.473
+   },
+   {
+    "wind_bin": "16\u201320",
+    "n": 274.0,
+    "total_minus_line": -0.801,
+    "se": 0.816
+   },
+   {
+    "wind_bin": "21+",
+    "n": 92.0,
+    "total_minus_line": -1.701,
+    "se": 1.389
+   }
+  ],
+  "temp_totals": [
+   {
+    "temp_bin": "\u226425\u00b0F",
+    "n": 112.0,
+    "total_minus_line": 1.049,
+    "se": 1.291
+   },
+   {
+    "temp_bin": "26\u201340",
+    "n": 554.0,
+    "total_minus_line": 1.121,
+    "se": 0.606
+   },
+   {
+    "temp_bin": "41\u201355",
+    "n": 1075.0,
+    "total_minus_line": 0.3,
+    "se": 0.413
+   },
+   {
+    "temp_bin": "56\u201370",
+    "n": 1357.0,
+    "total_minus_line": 0.604,
+    "se": 0.357
+   },
+   {
+    "temp_bin": "71+",
+    "n": 1138.0,
+    "total_minus_line": 0.04,
+    "se": 0.379
+   }
+  ],
+  "rest_residual": [
+   {
+    "rest_diff": -7,
+    "n": 252,
+    "residual": -0.0459,
+    "se": 0.0287
+   },
+   {
+    "rest_diff": -6,
+    "n": 23,
+    "residual": -0.0042,
+    "se": 0.0974
+   },
+   {
+    "rest_diff": -4,
+    "n": 41,
+    "residual": -0.0486,
+    "se": 0.0736
+   },
+   {
+    "rest_diff": -3,
+    "n": 295,
+    "residual": -0.0124,
+    "se": 0.0269
+   },
+   {
+    "rest_diff": -2,
+    "n": 22,
+    "residual": 0.0215,
+    "se": 0.0822
+   },
+   {
+    "rest_diff": -1,
+    "n": 362,
+    "residual": -0.0177,
+    "se": 0.0243
+   },
+   {
+    "rest_diff": 0,
+    "n": 3452,
+    "residual": -0.0067,
+    "se": 0.0078
+   },
+   {
+    "rest_diff": 1,
+    "n": 273,
+    "residual": 0.011,
+    "se": 0.0278
+   },
+   {
+    "rest_diff": 2,
+    "n": 16,
+    "residual": 0.023,
+    "se": 0.1096
+   },
+   {
+    "rest_diff": 3,
+    "n": 213,
+    "residual": -0.0568,
+    "se": 0.0308
+   },
+   {
+    "rest_diff": 4,
+    "n": 32,
+    "residual": 0.02,
+    "se": 0.0744
+   },
+   {
+    "rest_diff": 6,
+    "n": 21,
+    "residual": 0.0289,
+    "se": 0.0905
+   },
+   {
+    "rest_diff": 7,
+    "n": 241,
+    "residual": 0.0279,
+    "se": 0.0286
+   }
+  ]
+ },
+ "n_tests": 20,
+ "method": "Offset logistic regression vs. market (or Elo) logit; week-block bootstrap CIs (400 reps); Benjamini\u2013Hochberg across all tests; persistence = same sign in both halves; OOS = fit 2006\u20132015, score 2016+ vs control-only."
+}

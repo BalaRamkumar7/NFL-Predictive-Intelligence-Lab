@@ -1,0 +1,13 @@
+pandas==3.0.5
+numpy==2.5.3
+scikit-learn==1.9.1
+scipy==1.18.1
+lightgbm==4.7.0
+duckdb==2.0.0
+pyarrow==26.0.0
+fastapi==0.115.14
+uvicorn==0.32.1
+pydantic==2.13.5
+pytest==9.1.1
+httpx==0.28.1
+playwright==1.56.0

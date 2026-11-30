@@ -1,0 +1,33 @@
+{
+ "date": "2026-10-21",
+ "doc": "docs/audit-2026-10-21.md",
+ "headline": {
+  "as_deployed_log_loss": 0.63,
+  "hindsight_logistic": 0.6258,
+  "elo": 0.6328,
+  "market": 0.6125,
+  "as_deployed_vs_elo": [
+   -0.0028,
+   -0.0065,
+   0.001
+  ],
+  "info_prev_starter_penalty": [
+   0.0067,
+   0.004,
+   0.0094
+  ]
+ },
+ "fixed": [
+  "hindsight model selection in headline",
+  "selection rule skipped candidates",
+  "108 wrong listed starting QBs",
+  "2012 injury zeros",
+  "within-season-only snap lookback",
+  "non-reproducible predictions",
+  "unstable explanations",
+  "unvalidated confidence labels",
+  "download-time freshness",
+  "tautological tests",
+  "ties, Arizona DST, rolling windows, copy"
+ ]
+}
