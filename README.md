@@ -69,7 +69,7 @@ EPA per dropback for the expected starter, built only from games before kickoff.
 ### Confidence Tiers
 Each pick is labeled Low, Medium, or High based on how much the logistic, gradient boosting, and Elo models disagree. A game drops a tier when the listed starting QB conflicts with the depth chart.
 
-## Results
+## Results (updated beginning of Week 13)
 Backtest (2014 → 2026, 3,460 games, pregame data only; lower log loss is better):
 
 | Model | Log Loss |
