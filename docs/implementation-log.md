@@ -89,3 +89,8 @@
 - nflverse re-released its play-by-play data: EPA inputs for past games changed (Elo and market numbers, which use only scores and lines, are identical). The backtest moved accordingly, 3,460 games: as deployed 0.6273, logistic 0.6242, Elo 0.6313, market 0.6109. As deployed vs Elo Δ −0.0040 [−0.0079, −0.0002], now just significant because the earlier-season picks for 2021–22 switched from Elo to logistic. Treat as fragile.
 - Observed: `dome` for retractable-roof games is filled in only after the game (KC at ATL, MIA at IND, SF at DAL showed 0 before, 1 after). Historical rows therefore use post-game roof status, a small hindsight effect in the backtest to check.
 - New version `lr-f7346b38-cb37d007`; Week 12 Monday game official, Week 13 provisional (14). QB conflicts: CLE (Sanders listed, Watson QB1), LAC (Uiagalelei listed, Herbert QB1), NE (Maye listed, DeVito QB1).
+
+**2026-12-01 — Week 12 complete, full refresh**
+- MNF: CAR 38, TB 20. Model had TB 64% (market 63%): both wrong. Live to date (71 games): model 53, market 51; log loss 0.557 vs 0.557.
+- Backtest 3,461 games: as deployed 0.6274, logistic 0.6243, Elo 0.6314, market 0.6110; as deployed vs Elo Δ −0.0040 [−0.0079, −0.0001]. Selection unchanged (logistic, C = 0.003).
+- Week 13 official (14 games), Week 14 provisional. Schedule now lists DeVito for NE (BUF at NE: NE 38% → 29%) and Rattler for NO (GB at NO: NO 42% → 33%). Open QB conflicts: CLE (Sanders listed, Watson QB1), NO (Rattler listed, Shough QB1), LAC (Uiagalelei listed, Herbert QB1). Version `lr-f7346b38-4ffbfc1f`; 315 post-audit predictions reproduce; 28 tests pass.
