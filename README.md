@@ -4,6 +4,8 @@ This project predicts the outcome of every NFL game before kickoff. It gives eac
 Rather than claiming to "beat Vegas," the project focuses on honest evaluation. Every model is tested chronologically, so it is only ever trained on games that happened before the ones it predicts. Each model is compared against two benchmarks: an Elo rating system and the betting market. Every live prediction is archived before kickoff and scored afterwards. This was my first end-to-end machine learning pipeline, covering data ingestion, feature engineering, model selection, backtesting, and a live dashboard.
 
 ## Final Project
+<img width="1900" height="951" alt="image" src="https://github.com/user-attachments/assets/2cfa6561-37d9-498f-a2b0-881799c25f77" />
+
 
 ## Objectives
 - Build a leak-free pipeline that turns raw NFL play-by-play data into pregame team and quarterback ratings
